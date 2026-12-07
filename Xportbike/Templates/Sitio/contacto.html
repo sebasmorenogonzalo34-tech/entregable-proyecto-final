@@ -1,0 +1,66 @@
+{% load static %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="pag">
+<div class="container">
+  <section class="pag-hero" style="--img:url('{% static 'Img/sitio/escena1.jpg' %}')">
+    <div class="pag-hero-in">
+      <small>Hablemos</small>
+      <h1>Contáctenos</h1>
+      <p>Estamos listos para ayudarte.</p>
+    </div>
+  </section>
+
+  <div class="ct-grid">
+    <div class="ct-info">
+      <div class="ct-tile"><i class="bi bi-geo-alt-fill"></i><div><h5>Dirección</h5><p>{{ EMPRESA.direccion }}</p></div></div>
+      <div class="ct-tile"><i class="bi bi-telephone-fill"></i><div><h5>Teléfono</h5><p>{{ EMPRESA.telefono }}</p></div></div>
+      <div class="ct-tile"><i class="bi bi-envelope-fill"></i><div><h5>Correo</h5><p>{{ EMPRESA.email }}</p></div></div>
+      <div class="ct-tile"><i class="bi bi-clock-fill"></i><div><h5>Horario</h5><p>{{ EMPRESA.horario }}</p></div></div>
+      <div class="ct-mapa"><iframe title="Mapa de {{ EMPRESA.nombre }}" src="https://www.google.com/maps?q={{ EMPRESA.direccion|urlencode }}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    </div>
+
+    <div class="ct-form">
+      <h2>Envíanos un mensaje</h2>
+      <form id="formContacto" class="needs-validation" action="/Contactenos" method="POST" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="cnombre" class="form-label">Nombre</label>
+            <input type="text" class="form-control" id="cnombre" name="nombre" required minlength="3" maxlength="60" value="{{ v.nombre|default:'' }}">
+            <div class="invalid-feedback">Escriba su nombre (mínimo 3 letras).</div>
+          </div>
+          <div class="col-md-6">
+            <label for="cemail" class="form-label">Correo</label>
+            <input type="email" class="form-control" id="cemail" name="email" required maxlength="60" value="{{ v.email|default:'' }}">
+            <div class="invalid-feedback">Escriba un correo válido.</div>
+          </div>
+          <div class="col-12">
+            <label for="casunto" class="form-label">Asunto</label>
+            <input type="text" class="form-control" id="casunto" name="asunto" required minlength="3" maxlength="80" value="{{ v.asunto|default:'' }}">
+            <div class="invalid-feedback">Escriba el asunto.</div>
+          </div>
+          <div class="col-12">
+            <label for="cmensaje" class="form-label">Mensaje</label>
+            <textarea class="form-control" id="cmensaje" name="mensaje" rows="4" required minlength="10" maxlength="1000">{{ v.mensaje|default:'' }}</textarea>
+            <div class="invalid-feedback">Escriba su mensaje (mínimo 10 caracteres).</div>
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="pill pill-claro border-0"><i class="bi bi-send"></i> Enviar mensaje</button>
+            <a class="pill pill-borde" target="_blank" rel="noopener" href="https://wa.me/{{ EMPRESA.whatsapp }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+  document.getElementById('formContacto').addEventListener('submit', function (e) {
+    this.classList.add('was-validated');
+    if (!this.checkValidity()) { e.preventDefault(); }
+  });
+</script>
+
+{% include 'Inc/footer_sitio.html' %}

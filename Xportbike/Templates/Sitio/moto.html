@@ -1,0 +1,276 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="moto-pag">
+
+{% if modelo %}
+<!-- Historia de la moto: la moto a la izquierda y, al bajar, todo se desliza hacia la derecha mostrando su información -->
+<section class="hist" id="hist">
+  <div class="hist-pin">
+    <div class="hist-card" id="histCard">
+      <a href="/Productos" class="atras" data-cerrar><i class="bi bi-arrow-left"></i> Atrás</a>
+      <div class="hist-track" id="histTrack">
+
+        <!-- Panel 1: la moto en 3D + datos principales -->
+        <article class="hp hp-moto" data-h="{{ modelo.hue0 }}">
+          <div class="hp-vis">
+            <div class="visor-wrap" id="visorWrap">
+              <model-viewer id="visor"
+                src="{% static 'Modelos/' %}{{ modelo.archivo }}"
+                alt="Modelo 3D de {{ producto.nombre }}"
+                camera-controls disable-zoom touch-action="pan-y" interpolation-decay="60"
+                environment-image="neutral" shadow-intensity="0.6" exposure="1.05"
+                max-pixel-ratio="1.5" interaction-prompt="none"
+                camera-orbit="{{ modelo.orbita_inicial }}" field-of-view="32deg">
+
+                <div slot="progress-bar" class="visor-progreso" id="progreso">
+                  <div class="visor-progreso-txt">Cargando modelo 3D… <span id="pct">0</span>%</div>
+                  <div class="visor-progreso-barra"><div id="barra"></div></div>
+                </div>
+
+                {% for p in modelo.partes %}
+                <button class="hs" slot="hotspot-{{ p.id }}" data-parte="{{ p.id }}" data-position="0m 0m 0m"
+                        data-normal="{{ p.normal.0 }}m {{ p.normal.1 }}m {{ p.normal.2 }}m" aria-label="{{ p.titulo }}">
+                  <span class="hs-punto"><i class="bi {{ p.icono }}"></i></span>
+                  <span class="hs-nombre">{{ p.titulo }}</span>
+                </button>
+                {% endfor %}
+              </model-viewer>
+
+              <svg id="flecha" class="visor-flecha" aria-hidden="true">
+                <defs><marker id="punta" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#fff"/></marker></defs>
+                <line id="linea" x1="0" y1="0" x2="0" y2="0" stroke="#fff" stroke-width="2.5" marker-end="url(#punta)" style="display:none"/>
+              </svg>
+
+              <div class="visor-tarjeta" id="tarjeta" hidden>
+                <button type="button" class="visor-cerrar" id="cerrar" aria-label="Cerrar">&times;</button>
+                <div class="visor-tarjeta-tit"><i id="tIcono" class="bi"></i> <span id="tTitulo"></span></div>
+                <ul id="tDatos"></ul>
+              </div>
+
+              <div class="visor-error" id="errorModelo" hidden>
+                <i class="bi bi-exclamation-triangle"></i>
+                <p>No se encontró el archivo <b>{{ modelo.archivo }}</b>.<br>Cópielo en <code>Xportbike/Public/Modelos/</code> y recargue la página.</p>
+              </div>
+
+              <button type="button" class="visor-reset" id="reset"><i class="bi bi-arrow-counterclockwise"></i> Vista completa</button>
+            </div>
+            <p class="hp-nota"><i class="bi bi-hand-index"></i> Arrastra para girar · toca un punto para acercarte</p>
+          </div>
+
+          <div class="hp-info">
+            <small class="kick">{% if modelo.marca %}{{ modelo.marca }}{% if modelo.anio %} · {{ modelo.anio }}{% endif %}{% else %}{{ producto.categoria }}{% endif %}</small>
+            <h1 class="hp-titulo">{{ producto.nombre }}</h1>
+            <p class="hp-precio">$ {{ producto.precio|intcomma }}</p>
+            <p class="hp-desc">{{ producto.descripcion }}</p>
+            <p class="mb-3">
+              {% if producto.cantidad > 0 %}<span class="estado estado-ok"><i class="bi bi-check-circle-fill"></i> Disponible ({{ producto.cantidad }})</span>
+              {% else %}<span class="estado estado-no">Agotado</span>{% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3" id="chips">
+              {% for p in modelo.partes %}
+              <button type="button" class="chip-parte" data-parte="{{ p.id }}"><i class="bi {{ p.icono }}"></i> {{ p.titulo }}</button>
+              {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              {% if producto.cantidad > 0 and ROL != 'Administrador' and ROL != 'Empleado' %}<form action="/Carrito/agregar" method="POST" target="_top" class="d-inline">{% csrf_token %}<input type="hidden" name="tipo" value="p"><input type="hidden" name="id" value="{{ producto.id }}"><button type="submit" class="pill pill-claro pill-btn"><i class="bi bi-cart-plus"></i> Agregar al carrito</button></form>{% endif %}
+              <a href="https://wa.me/{{ EMPRESA.whatsapp }}?text=Hola%2C%20me%20interesa%20{{ producto.nombre|urlencode }}%20de%20Xportbike" target="_blank" rel="noopener" class="pill pill-claro"><i class="bi bi-whatsapp"></i> Consultar por esta moto </a>
+              <span class="hp-sigue">Desliza <i class="bi bi-arrow-down"></i> para ver más</span>
+            </div>
+          </div>
+          {{ modelo|json_script:"datos-moto" }}
+        </article>
+
+        <!-- Paneles de cada parte -->
+        {% for d in diapos %}
+        <article class="hp hp-parte {% cycle '' 'hp-inv' %}" data-h="{{ d.hue }}">
+          <div class="hp-txt">
+            <small class="kick"><i class="bi {{ d.icono }}"></i> {{ d.titulo }}</small>
+            <h2 class="hp-h2">{{ d.principal }}</h2>
+            <p class="hp-etq">{{ d.etiqueta }}</p>
+            <dl class="gs-lista">
+              {% for x in d.resto %}<div><dt>{{ x.0 }}</dt><dd>{{ x.1 }}</dd></div>{% endfor %}
+            </dl>
+            <a href="#hist" class="pill pill-claro gs-ver" data-parte="{{ d.id }}"><i class="bi bi-badge-3d"></i> Verlo en 3D</a>
+          </div>
+          <div class="hp-media">
+            <div class="hp-marco">
+              {% if d.foto %}<img src="{% static d.foto %}" alt="{{ producto.nombre }} - {{ d.titulo }}" loading="lazy">
+              {% else %}
+              <div class="gs-icono"><i class="bi {{ d.icono }}"></i><span>{{ d.principal }}</span></div>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+
+        {% if producto.fotos %}
+        <article class="hp hp-fotos" data-h="{{ modelo.hue0|add:16 }}">
+          <div class="hp-txt">
+            <small class="kick"><i class="bi bi-images"></i> Galería</small>
+            <h2 class="hp-h2">Así se ve en la vida real</h2>
+            <p class="hp-etq">Toca una foto para verla grande</p>
+          </div>
+          <div class="hp-tira">
+            {% for f in producto.fotos|slice:":4" %}
+            <a href="#" class="hp-foto" data-bs-toggle="modal" data-bs-target="#lbModal" data-foto="{% static f %}"><img src="{% static f %}" alt="{{ producto.nombre }} {{ forloop.counter }}" loading="lazy"></a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endif %}
+
+        {% if otras %}
+        <article class="hp hp-mas" data-h="{{ modelo.hue0 }}">
+          <div class="hp-txt">
+            <small class="kick">Sigue explorando</small>
+            <h2 class="hp-h2">Más motos</h2>
+            <a href="/Productos" target="_top" class="pill pill-claro">Ver todas <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="hp-tira">
+            {% for o in otras %}
+            <a class="hp-otra" style="--h:{{ o.hue }};--s:{{ o.sat }}" href="/Moto/{{ o.id }}{{ qs }}" target="_self" {% if o.archivo %}data-glb="{% static 'Modelos/' %}{{ o.archivo }}"{% endif %}>
+              <div class="hp-otra-img">{% if o.img %}<img src="{% static o.img %}" alt="{{ o.nombre }}" loading="lazy">{% else %}<b>{{ o.marca }}</b>{% endif %}</div>
+              <div class="hp-otra-txt"><h3>{{ o.nombre }}</h3><span>$ {{ o.precio|intcomma }}</span></div>
+            </a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endif %}
+
+      </div>
+      <div class="hist-pie">
+        <div class="gs-puntos" id="histPuntos"></div>
+        <span class="gs-cuenta"><b id="histNum">01</b> / <span id="histTot">1</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if producto.fotos %}
+<div class="modal fade" id="lbModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0"><img id="lbImg" class="img-fluid" style="border-radius:28px" alt="Foto ampliada"></div>
+  </div>
+</div>
+{% endif %}
+
+{% else %}
+<!-- Producto sin modelo 3D: misma historia, con la información del producto -->
+<section class="hist" id="hist">
+  <div class="hist-pin">
+    <div class="hist-card" id="histCard">
+      <a href="/Productos" class="atras" data-cerrar><i class="bi bi-arrow-left"></i> Atrás</a>
+      <div class="hist-track" id="histTrack">
+
+        <article class="hp hp-moto hp-prod" data-h="{{ producto.hue }}">
+          <div class="hp-vis">
+            <div class="hp-foto-unica">
+              {% if producto.img %}<img src="{% static producto.img %}" alt="{{ producto.nombre }}">{% else %}<div class="ed-vacio"><i class="bi {{ producto.icono }}"></i></div>{% endif %}
+            </div>
+          </div>
+          <div class="hp-info">
+            <small class="kick">{{ producto.categoria }}</small>
+            <h1 class="hp-titulo">{{ producto.nombre }}</h1>
+            <p class="hp-precio">$ {{ producto.precio|intcomma }}</p>
+            <p class="hp-desc">{{ producto.descripcion }}</p>
+            <p class="mb-3">
+              {% if producto.cantidad > 0 %}<span class="estado estado-ok"><i class="bi bi-check-circle-fill"></i> Disponible ({{ producto.cantidad }})</span>
+              {% else %}<span class="estado estado-no">Agotado</span>{% endif %}
+            </p>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              {% if producto.cantidad > 0 and ROL != 'Administrador' and ROL != 'Empleado' %}<form action="/Carrito/agregar" method="POST" target="_top" class="d-inline">{% csrf_token %}<input type="hidden" name="tipo" value="p"><input type="hidden" name="id" value="{{ producto.id }}"><button type="submit" class="pill pill-claro pill-btn"><i class="bi bi-cart-plus"></i> Agregar al carrito</button></form>{% endif %}
+              <a href="https://wa.me/{{ EMPRESA.whatsapp }}?text=Hola%2C%20me%20interesa%20{{ producto.nombre|urlencode }}%20de%20Xportbike" target="_blank" rel="noopener" class="pill pill-claro"><i class="bi bi-whatsapp"></i> Consultar </a>
+              <span class="hp-sigue">Desliza <i class="bi bi-arrow-down"></i> para ver más</span>
+            </div>
+          </div>
+        </article>
+
+        {% for d in info %}
+        <article class="hp hp-parte {% cycle '' 'hp-inv' %}" data-h="{{ d.hue }}">
+          <div class="hp-txt">
+            <small class="kick"><i class="bi {{ d.icono }}"></i> {{ d.titulo }}</small>
+            <h2 class="hp-h2">{{ d.principal }}</h2>
+            <p class="hp-etq">{{ d.etiqueta }}</p>
+            <dl class="gs-lista">
+              {% for x in d.lista %}<div><dt>{{ x.0 }}</dt><dd>{{ x.1 }}</dd></div>{% endfor %}
+            </dl>
+            <a href="https://wa.me/{{ EMPRESA.whatsapp }}?text=Hola%2C%20me%20interesa%20{{ producto.nombre|urlencode }}%20de%20Xportbike" target="_blank" rel="noopener" class="pill pill-claro"><i class="bi bi-whatsapp"></i> Consultar </a>
+          </div>
+          <div class="hp-media">
+            <div class="hp-marco">
+              {% if producto.img and forloop.first %}<img src="{% static producto.img %}" alt="{{ producto.nombre }}" class="hp-contener" loading="lazy">
+              {% else %}<div class="gs-icono"><i class="bi {{ d.icono }}"></i><span>{{ d.principal }}</span></div>{% endif %}
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+
+        {% if producto.fotos|length > 1 %}
+        <article class="hp hp-fotos" data-h="{{ producto.hue|add:16 }}">
+          <div class="hp-txt">
+            <small class="kick"><i class="bi bi-images"></i> Galería</small>
+            <h2 class="hp-h2">Míralo desde todos los ángulos</h2>
+            <p class="hp-etq">Toca una foto para verla grande</p>
+          </div>
+          <div class="hp-tira hp-tira-prod">
+            {% for f in producto.fotos|slice:":4" %}
+            <a href="#" class="hp-foto" data-bs-toggle="modal" data-bs-target="#lbModal" data-foto="{% static f %}"><img src="{% static f %}" alt="{{ producto.nombre }} {{ forloop.counter }}" loading="lazy"></a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endif %}
+
+        {% if otras %}
+        <article class="hp hp-mas" data-h="{{ producto.hue }}">
+          <div class="hp-txt">
+            <small class="kick">Sigue explorando</small>
+            <h2 class="hp-h2">Más productos</h2>
+            <a href="/Productos" target="_top" class="pill pill-claro">Ver todos <i class="bi bi-arrow-right"></i></a>
+          </div>
+          <div class="hp-tira">
+            {% for o in otras %}
+            <a class="hp-otra" style="--h:{{ o.hue }};--s:{{ o.sat }}" href="/Moto/{{ o.id }}{{ qs }}" target="_self">
+              <div class="hp-otra-img">{% if o.img %}<img src="{% static o.img %}" alt="{{ o.nombre }}" loading="lazy" class="hp-contener">{% else %}<i class="bi {{ o.icono }}"></i>{% endif %}</div>
+              <div class="hp-otra-txt"><h3>{{ o.nombre }}</h3><span>$ {{ o.precio|intcomma }}</span></div>
+            </a>
+            {% endfor %}
+          </div>
+        </article>
+        {% endif %}
+
+      </div>
+      <div class="hist-pie">
+        <div class="gs-puntos" id="histPuntos"></div>
+        <span class="gs-cuenta"><b id="histNum">01</b> / <span id="histTot">1</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="application/json" id="datos-moto">{"hue0": {{ producto.hue }}, "sat0": {{ producto.sat }}, "partes": []}</script>
+{% if producto.fotos|length > 1 %}
+<div class="modal fade" id="lbModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0"><img id="lbImg" class="img-fluid" style="border-radius:28px;max-height:90vh;object-fit:contain" alt="Foto ampliada"></div>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+
+</main>
+
+{% if modelo %}
+{% if USAR_CDN %}
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+{% else %}
+<script type="module" src="{% static 'Js/model-viewer.min.js' %}"></script>
+{% endif %}
+{% endif %}
+<script src="{% static 'Js/moto.js' %}?v={{ VER }}"></script>
+<script>
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-foto]'); if (a) { document.getElementById('lbImg').src = a.getAttribute('data-foto'); }
+  });
+</script>
+
+{% include 'Inc/footer_sitio.html' %}

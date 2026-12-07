@@ -1,0 +1,36 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="pag">
+<div class="container">
+  <section class="pag-hero" style="--img:url('{% static 'Img/sitio/escena2.jpg' %}')">
+    <div class="pag-hero-in">
+      <small>Taller</small>
+      <h1>Nuestros servicios</h1>
+      <p>Todo lo que tu moto necesita, en un solo lugar.</p>
+    </div>
+  </section>
+
+  <div class="pc-grid pc-serv">
+    {% for s in servicios %}
+    <article class="pc" style="--h:{% cycle 4 212 30 150 %};--s:70">
+      <div class="pc-img"><img src="{% static 'Img/servicios/' %}{{ s.foto }}" alt="{{ s.nombre }}" loading="lazy"></div>
+      <div class="pc-txt">
+        <small>Servicio</small>
+        <h3>{{ s.nombre }}</h3>
+        <p>{{ s.descripcion }}</p>
+        <div class="pc-pie">
+          <span class="pc-precio">{% if s.precio %}Desde $ {{ s.precio|intcomma }}{% else %}Sin costo{% endif %}</span>
+          {% if ROL != 'Administrador' and ROL != 'Empleado' %}<form action="/Carrito/agregar" method="POST" class="pc-form">{% csrf_token %}<input type="hidden" name="tipo" value="s"><input type="hidden" name="id" value="{{ s.id }}"><button class="pc-btn" type="submit"><i class="bi bi-cart-plus"></i> Solicitar</button></form>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <div class="pag-vacio"><i class="bi bi-tools"></i><p>Aún no hay servicios publicados.</p></div>
+    {% endfor %}
+  </div>
+</div>
+</main>
+
+{% include 'Inc/footer_sitio.html' %}

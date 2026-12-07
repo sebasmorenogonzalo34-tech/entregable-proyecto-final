@@ -1,0 +1,108 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header.html' %}
+
+<div class="container-fluid px-lg-4">
+  <h2 class="mb-0">Hola, {{ user.first_name|default:user.username }}</h2>
+  <p class="text-muted">Panel de {{ ROL|lower }} · {{ user.email }}</p>
+
+  {% if ROL == 'Administrador' or ROL == 'Empleado' %}
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Cliente/mostrar"><i class="bi bi-people-fill"></i><span class="n">{{ n_clientes }}</span><span>Clientes</span></a></div>
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Producto/mostrar"><i class="bi bi-speedometer"></i><span class="n">{{ n_productos }}</span><span>Productos</span></a></div>
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Servicio/mostrar"><i class="bi bi-tools"></i><span class="n">{{ n_servicios }}</span><span>Servicios</span></a></div>
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Venta/mostrar"><i class="bi bi-cash-coin"></i><span class="n">{{ n_ventas }}</span><span>Ventas</span></a></div>
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Panel/pedidos?estado=Pendiente"><i class="bi bi-receipt"></i><span class="n">{{ n_pendientes }}</span><span>Pedidos pendientes</span></a></div>
+    {% if ROL == 'Administrador' %}
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Usuario/mostrar"><i class="bi bi-person-badge-fill"></i><span class="n">{{ n_usuarios }}</span><span>Usuarios</span></a></div>
+    {% endif %}
+    <div class="col-6 col-md-4 col-xl"><a class="stat-card" href="/Panel/mensajes"><i class="bi bi-envelope-fill"></i><span class="n">{{ n_mensajes }}</span><span>Mensajes nuevos</span></a></div>
+  </div>
+
+  <div class="alert alert-dark d-flex align-items-center gap-3">
+    <i class="bi bi-cash-coin fs-2 text-warning"></i>
+    <div>Ingresos del mes actual (ventas del panel + pedidos web)<br><strong class="fs-4">$ {{ total_mes|intcomma }}</strong></div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-8"><div class="dash-card"><h6>Ingresos de los últimos 6 meses</h6><div class="dash-chart"><canvas id="gMeses"></canvas></div></div></div>
+    <div class="col-lg-4"><div class="dash-card"><h6>Productos por categoría</h6><div class="dash-chart"><canvas id="gCats"></canvas></div></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-4"><div class="dash-card"><h6>Pedidos web por estado</h6><div class="dash-chart"><canvas id="gEstados"></canvas></div></div></div>
+    <div class="col-lg-4">
+      <div class="dash-card">
+        <h6>Últimos pedidos web</h6>
+        <ul class="list-group list-group-flush">
+          {% for p in ultimos_pedidos %}
+          <li class="list-group-item d-flex justify-content-between px-0"><span>#{{ p.id }} · {{ p.cliente.nombre }}<br><small class="text-muted">{{ p.estado }}</small></span><strong>$ {{ p.total|intcomma }}</strong></li>
+          {% empty %}<li class="list-group-item text-muted px-0">Aún no hay pedidos.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="dash-card">
+        <h6>Productos con poco stock</h6>
+        <ul class="list-group list-group-flush">
+          {% for p in bajo_stock %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">{{ p.nombre }}
+            <span class="badge {% if p.cantidad == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ p.cantidad }}</span></li>
+          {% empty %}<li class="list-group-item text-muted px-0">Todo el inventario está en orden.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  {% if not perfil_completo %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Complete sus datos (documento, teléfono y dirección) en <a href="/Panel/perfil">Mi perfil</a> para poder comprar.</div>
+  {% endif %}
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><a class="stat-card" href="/Panel/pedidos"><i class="bi bi-receipt"></i><span class="n">{{ mis_n }}</span><span>Mis pedidos</span></a></div>
+    <div class="col-6 col-md-3"><a class="stat-card" href="/Panel/pedidos?estado=Pendiente"><i class="bi bi-hourglass-split"></i><span class="n">{{ mis_pendientes }}</span><span>Pendientes</span></a></div>
+    <div class="col-6 col-md-3"><a class="stat-card" href="/Panel/pedidos"><i class="bi bi-cash-coin"></i><span class="n">$ {{ mis_gastado|intcomma }}</span><span>Total comprado</span></a></div>
+    <div class="col-6 col-md-3"><a class="stat-card" href="/Carrito"><i class="bi bi-cart3"></i><span class="n">{{ CARRITO_N }}</span><span>En mi carrito</span></a></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-5"><div class="dash-card"><h6>Mis pedidos por estado</h6><div class="dash-chart"><canvas id="gEstados"></canvas></div></div></div>
+    <div class="col-lg-7">
+      <div class="dash-card">
+        <h6>Mis últimos pedidos</h6>
+        <ul class="list-group list-group-flush">
+          {% for p in mis_ultimos %}
+          <li class="list-group-item d-flex justify-content-between px-0"><span>Pedido #{{ p.id }} · {{ p.fecha|date:"d/m/Y" }}<br><small class="text-muted">{{ p.estado }}</small></span><strong>$ {{ p.total|intcomma }}</strong></li>
+          {% empty %}<li class="list-group-item text-muted px-0">Aún no ha comprado. <a href="/Productos">Ver catálogo</a></li>{% endfor %}
+        </ul>
+        <div class="mt-3 d-flex gap-2 flex-wrap"><a href="/Productos" class="btn btn-primary btn-sm">Ir al catálogo</a><a href="/Servicios" class="btn btn-outline-secondary btn-sm">Ver servicios</a></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{{ datos|json_script:"datos-panel" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === 'undefined') { return; }
+  var d = JSON.parse(document.getElementById('datos-panel').textContent);
+  var rojo = '#e10600', gris = '#111827', col = ['#e10600', '#f59e0b', '#2563eb', '#16a34a', '#6b7280', '#8b5cf6'];
+  var el = document.getElementById('gMeses');
+  if (el && d.meses) {
+    new Chart(el, { type: 'bar', data: { labels: d.meses, datasets: [
+      { label: 'Ventas del panel', data: d.ventas, backgroundColor: rojo, borderRadius: 6 },
+      { label: 'Pedidos web', data: d.pedidos, backgroundColor: gris, borderRadius: 6 }] },
+      options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return '$ ' + v.toLocaleString('es-CO'); } } } } } });
+  }
+  el = document.getElementById('gCats');
+  if (el && d.cat_nombres) {
+    new Chart(el, { type: 'doughnut', data: { labels: d.cat_nombres, datasets: [{ data: d.cat_n, backgroundColor: col }] }, options: { maintainAspectRatio: false } });
+  }
+  el = document.getElementById('gEstados');
+  if (el) {
+    new Chart(el, { type: 'doughnut', data: { labels: d.est_nombres, datasets: [{ data: d.est_n, backgroundColor: ['#f59e0b', '#2563eb', '#8b5cf6', '#16a34a', '#9ca3af'] }] }, options: { maintainAspectRatio: false } });
+  }
+})();
+</script>
+
+{% include 'Inc/footer.html' %}

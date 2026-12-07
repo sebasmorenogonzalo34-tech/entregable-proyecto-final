@@ -1,0 +1,57 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1 class="text-center">Formulario Insertar Servicios</h1>
+ <p class="text-center text-muted">Los servicios que registre aparecerán automáticamente en la página <b>Servicios</b> del sitio web.</p>
+ <div class="container text-center">
+  <form action="" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="nombre" placeholder="Nombre" name="nombre"
+       value="{{ nombre }}" required minlength="3" maxlength="80">
+      <label for="nombre">Nombre del servicio:</label>
+      <div class="invalid-feedback">Escriba el nombre (mínimo 3 letras)</div>
+     </div>
+     <div class="form-floating">
+      <input type="number" class="form-control" id="precio" placeholder="Precio" name="precio"
+       value="{{ precio }}" required min="0" step="1">
+      <label for="precio">Precio desde:</label>
+      <div class="invalid-feedback">Escriba el precio (0 o más)</div>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="file" class="form-control" id="foto" placeholder="Foto" name="foto" accept="image/*" required>
+      <label for="foto">Imagen:</label>
+      <div class="invalid-feedback">Seleccione una imagen (JPG, PNG, GIF o WEBP, máx. 3 MB)</div>
+     </div>
+     <div class="form-floating">
+      <input type="date" class="form-control" id="fecha" placeholder="Fecha" name="fecha"
+       value="{{ fecha|default:hoy }}" required>
+      <label for="fecha">Fecha:</label>
+      <div class="invalid-feedback">Seleccione la fecha</div>
+     </div>
+    </div>
+    <div class="col-12">
+     <div class="form-floating">
+      <textarea class="form-control" id="descripcion" placeholder="Descripción" name="descripcion"
+       style="height: 110px" required maxlength="300">{{ descripcion }}</textarea>
+      <label for="descripcion">Descripción:</label>
+      <div class="invalid-feedback">Escriba la descripción</div>
+     </div>
+    </div>
+   </div>
+   <h5 class="text-danger mt-3">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">registrar</button>
+    <a href="/Servicio/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

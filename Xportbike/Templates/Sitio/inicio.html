@@ -1,0 +1,183 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header_sitio.html' %}
+
+<!-- Portada: el video avanza con el scroll -->
+<section class="hero-scrub" id="heroScrub">
+  <div class="hero-pin">
+    <video id="heroVideo" muted playsinline preload="auto"
+           poster="{% static 'Img/sitio/hero-poster.jpg' %}"
+           data-scrub="{% static 'Video/hero_scrub.mp4' %}" data-loop="{% static 'Video/hero_loop.mp4' %}"></video>
+    <div class="hero-velo"></div>
+
+    <div class="hero-cap hero-cap-principal on" data-desde="0" data-hasta="0.17">
+      <div class="kicker">Nueva colección</div>
+      <h1>Siente la <b>velocidad</b></h1>
+      <p>Motos deportivas de alto desempeño, diseñadas para quienes no se conforman.</p>
+      <a href="/Productos?cat=Motos" class="btn btn-xport btn-lg">Ver motos</a>
+    </div>
+    <div class="hero-cap" data-desde="0.22" data-hasta="0.46">
+      <div class="kicker">01 · Diseño</div>
+      <h2>Líneas que cortan el aire</h2>
+    </div>
+    <div class="hero-cap" data-desde="0.52" data-hasta="0.69">
+      <div class="kicker">02 · Potencia</div>
+      <h2>Ingeniería en cada detalle</h2>
+    </div>
+    <div class="hero-cap" data-desde="0.73" data-hasta="0.93">
+      <div class="kicker">03 · Carácter</div>
+      <h2>Hechas para los que no se conforman</h2>
+    </div>
+
+    <div class="hero-scroll"><span>Desliza</span><i></i></div>
+    <div class="hero-progreso"><div id="heroBarra"></div></div>
+    <div class="hero-fin"></div>
+  </div>
+</section>
+
+<!-- Fondos fijos a pantalla completa: cambian con un fundido mientras el contenido pasa por encima -->
+<div class="fondos" aria-hidden="true">
+  <div class="fondo" data-id="oscuro"></div>
+  <div class="fondo" data-id="trailer" style="--img:url('{% static 'Img/sitio/fondo-trailer.jpg' %}')"></div>
+  <div class="fondo" data-id="escena1" style="--img:url('{% static 'Img/sitio/escena1.jpg' %}')"></div>
+  <div class="fondo fondo-vid" data-id="escena2" style="--img:url('{% static 'Img/sitio/escena2.jpg' %}')">
+    <video muted loop playsinline preload="auto" data-src="{% static 'Video/escena2.mp4' %}"></video>
+  </div>
+  <div class="fondo" data-id="escena3" style="--img:url('{% static 'Img/sitio/escena3.jpg' %}')"></div>
+</div>
+
+<main class="contenido">
+
+<!-- Explora en 3D -->
+<section class="bloque trailer" data-fondo="trailer">
+  <div class="container">
+    <div class="tr-cab"><small>Ver ahora</small><h2>Explora en 3D</h2></div>
+    {% for m in motos3d|slice:":6" %}
+    <article class="ed rev {% cycle '' 'ed-inv' %}" style="--h:{{ m.hue }};--s:{{ m.sat }}" {% if m.archivo %}data-glb="{% static 'Modelos/' %}{{ m.archivo }}"{% endif %}>
+      <div class="ed-hoja"></div>
+      <div class="ed-img{% if m.multiplicar %} ed-multi{% endif %}">
+        {% if m.img %}<img src="{% static m.img %}" alt="{{ m.nombre }}" loading="lazy">{% else %}<div class="ed-vacio"><b>{{ m.marca }}</b></div>{% endif %}
+      </div>
+      <div class="ed-txt">
+        <small class="ed-kick">{{ m.marca }}{% if m.categoria %} · {{ m.categoria }}{% endif %}</small>
+        <h3>{{ m.nombre }}</h3>
+        <p>{{ m.descripcion|truncatechars:150 }}</p>
+        <a class="ed-btn" href="/Moto/{{ m.id }}" {% if m.archivo %}data-glb="{% static 'Modelos/' %}{{ m.archivo }}"{% endif %}>Más información <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </article>
+    {% endfor %}
+    {% if motos3d|length > 6 %}<div class="text-center mt-4"><a href="/Productos?cat=Motos" class="pill pill-claro">Ver las {{ motos3d|length }} motos <i class="bi bi-arrow-right"></i></a></div>{% endif %}
+  </div>
+</section>
+
+<!-- Escena 1: solo foto y texto grande -->
+<section class="escena" data-fondo="escena1">
+  <div class="container">
+    <h2 class="rev">Motos que se sienten antes de arrancar.</h2>
+    <p class="rev">Elige tu moto, mírala en 3D y toca cada parte para conocer su motor, sus llantas y sus detalles. Todo antes de entrar al taller.</p>
+    <a href="/Productos?cat=Motos" class="pill rev">Ver motos <i class="bi bi-arrow-right"></i></a>
+    <div class="datos-fila rev">
+      <div><strong>Motos</strong><span>Deportivas y naked</span></div>
+      <div><strong>Taller</strong><span>Técnicos certificados</span></div>
+      <div><strong>Garantía</strong><span>Respaldo total</span></div>
+      <div><strong>Asesoría</strong><span>Antes y después</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Servicios (dinámico desde el panel administrativo) -->
+<section class="bloque" data-fondo="oscuro">
+  <div class="container">
+    <div class="sec-cab"><h2>Nuestros servicios</h2><a href="/Servicios">Ver todo <i class="bi bi-arrow-right"></i></a></div>
+    {% for s in servicios %}
+    <article class="mega mega-{{ forloop.counter }} rev">
+      <img src="{% static 'Img/servicios/' %}{{ s.foto }}" alt="{{ s.nombre }}">
+      <div class="mega-txt">
+        <small>Servicio</small>
+        <h3>{{ s.nombre }}</h3>
+        <p>{{ s.descripcion|truncatechars:150 }}</p>
+        <span class="precio">Desde $ {{ s.precio|intcomma }}</span>
+        <a href="/Servicios" class="pill">Ver más <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </article>
+    {% empty %}
+    <p class="text-muted">Pronto publicaremos nuestros servicios.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Escena 2: video en bucle de fondo -->
+<section class="escena escena-b" data-fondo="escena2">
+  <div class="container">
+    <h2 class="rev">Hechas para los que no se conforman.</h2>
+    <p class="rev">Mantenimiento, ajuste y cuidado de tu moto con técnicos que la tratan como si fuera suya.</p>
+    <a href="/Servicios" class="pill rev">Ver servicios <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+<!-- Comprar (dinámico desde el panel administrativo) -->
+<section class="bloque" data-fondo="oscuro">
+  <div class="container">
+    <div class="sec-cab"><h2>Comprar</h2><a href="/Productos">Ver todo <i class="bi bi-arrow-right"></i></a></div>
+    <div class="chips rev">
+      <a href="/Productos?cat=Motos">Motos</a><a href="/Productos?cat=Cascos">Cascos</a><a href="/Productos?cat=Indumentaria">Indumentaria</a><a href="/Productos?cat=Repuestos">Repuestos</a><a href="/Productos?cat=Accesorios">Accesorios</a>
+    </div>
+    <div class="row g-3 g-lg-4">
+      {% for p in productos %}
+      <div class="col-12 col-md-6">
+        <a class="prod rev" href="/Moto/{{ p.id }}" {% if p.archivo %}data-glb="{% static 'Modelos/' %}{{ p.archivo }}"{% endif %}>
+          <div class="prod-img">{% if p.img %}<img src="{% static p.img %}" alt="{{ p.nombre }}"{% if p.recorte %} class="recorte"{% endif %}>{% else %}<div class="sin-foto"><b>{{ p.marca }}</b></div>{% endif %}</div>
+          <div class="prod-txt">
+            <small>{{ p.categoria }}{% if p.modelo3d %} · <i class="bi bi-badge-3d"></i> 3D{% endif %}</small>
+            <h3>{{ p.nombre }}</h3>
+            <div class="prod-pie"><span class="precio">$ {{ p.precio|intcomma }}</span><span class="pill">Ver <i class="bi bi-arrow-right"></i></span></div>
+          </div>
+        </a>
+      </div>
+      {% empty %}
+      <p class="text-muted">Pronto publicaremos nuestros productos.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Galería -->
+<section class="bloque" data-fondo="oscuro">
+  <div class="container">
+    <article class="gal rev">
+      <div class="gal-txt">
+        <small>Galería</small>
+        <h3>Mira cómo se vive</h3>
+        <p>Una selección de nuestras motos, listas para que las conozcas en el taller.</p>
+        <div class="gal-chips" id="galChips">
+          <button type="button" class="on" data-t="">Todas</button>
+          <button type="button" data-t="deportiva">Deportivas</button>
+          <button type="button" data-t="naked">Naked</button>
+          <button type="button" data-t="multi">Multipropósito</button>
+        </div>
+        <a href="/Productos?cat=Motos" class="pill">Ver todas las motos <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="gal-fotos" id="galFotos">
+        {% for m in galeria %}
+        <a href="/Moto/{{ m.id }}" class="gal-foto" data-t="{{ m.tipo }}"><img src="{% static m.img %}" alt="{{ m.nombre }}" loading="lazy"><span>{{ m.marca }}</span></a>
+        {% endfor %}
+        <p class="gal-vacio" id="galVacio" hidden>Pronto tendremos fotos de este tipo.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- Escena final -->
+<section class="escena escena-cta" data-fondo="escena3">
+  <div class="container">
+    <h2 class="rev">¿Listo para tu próxima moto?</h2>
+    <p class="rev">Escríbenos o visítanos en {{ EMPRESA.direccion }}.</p>
+    <a href="/Contactenos" class="pill rev">Contáctenos <i class="bi bi-arrow-right"></i></a>
+  </div>
+</section>
+
+</main>
+
+<script src="{% static 'Js/hero.js' %}?v={{ VER }}"></script>
+
+{% include 'Inc/footer_sitio.html' %}

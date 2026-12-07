@@ -1,0 +1,24 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container-fluid px-lg-4">
+  <h2>Mensajes de contacto</h2>
+  {% for m in mensajes %}
+  <div class="dash-card mb-3 {% if not m.leido %}border-start border-4 border-danger{% endif %}">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><strong>{{ m.asunto }}</strong> {% if not m.leido %}<span class="badge bg-danger">Nuevo</span>{% endif %}<br>
+        <small class="text-muted">{{ m.nombre }} · <a href="mailto:{{ m.email }}">{{ m.email }}</a> · {{ m.fecha|date:"d/m/Y H:i" }}</small></div>
+      <div class="d-flex gap-2 align-items-start">
+        {% if not m.leido %}<form action="/Panel/mensajes/accion" method="POST">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="accion" value="leido"><button class="btn btn-sm btn-outline-success">Marcar leído</button></form>{% endif %}
+        <form action="/Panel/mensajes/accion" method="POST" id="fm{{ m.id }}">{% csrf_token %}<input type="hidden" name="id" value="{{ m.id }}"><input type="hidden" name="accion" value="eliminar"></form>
+        <button class="btn btn-sm btn-danger" onclick="borrar('fm{{ m.id }}', 'Se eliminará este mensaje.')">Eliminar</button>
+      </div>
+    </div>
+    <p class="mt-2 mb-0" style="white-space:pre-line">{{ m.mensaje }}</p>
+  </div>
+  {% empty %}
+  <div class="alert alert-light border">Aún no hay mensajes.</div>
+  {% endfor %}
+</div>
+
+{% include 'Inc/footer.html' %}

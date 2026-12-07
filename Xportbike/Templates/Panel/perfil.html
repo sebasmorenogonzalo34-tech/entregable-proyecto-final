@@ -1,0 +1,71 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container-fluid px-lg-4" style="max-width:900px">
+  <h2>Mi perfil</h2>
+  <p class="text-muted">Usuario: <strong>{{ user.username }}</strong> · Rol: <strong>{{ ROL }}</strong></p>
+  <div class="dash-card">
+    <form action="/Panel/perfil" method="POST" id="formPerfil" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        {% if es_cliente %}
+        <div class="col-md-4">
+          <label class="form-label" for="tipo_documento">Tipo de documento</label>
+          <select class="form-select {% if e.tipo_documento %}is-invalid{% endif %}" id="tipo_documento" name="tipo_documento">
+            <option value="">Seleccione…</option>
+            {% for cod, nom in tipos %}<option value="{{ cod }}" {% if v.tipo_documento == cod %}selected{% endif %}>{{ cod }} - {{ nom }}</option>{% endfor %}
+          </select>
+          <div class="invalid-feedback">{{ e.tipo_documento }}</div>
+        </div>
+        <div class="col-md-8">
+          <label class="form-label" for="documento">Número de documento</label>
+          <input type="text" class="form-control {% if e.documento %}is-invalid{% endif %}" id="documento" name="documento" minlength="{{ L.documento.0 }}" maxlength="{{ L.documento.1 }}" value="{{ v.documento|default:'' }}">
+          <div class="invalid-feedback">{{ e.documento }}</div>
+        </div>
+        {% endif %}
+        <div class="col-md-6">
+          <label class="form-label" for="nombres">Nombres</label>
+          <input type="text" class="form-control {% if e.nombres %}is-invalid{% endif %}" id="nombres" name="nombres" minlength="{{ L.nombres.0 }}" maxlength="{{ L.nombres.1 }}" value="{{ v.nombres|default:'' }}">
+          <div class="invalid-feedback">{{ e.nombres }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="apellidos">Apellidos</label>
+          <input type="text" class="form-control {% if e.apellidos %}is-invalid{% endif %}" id="apellidos" name="apellidos" minlength="{{ L.apellidos.0 }}" maxlength="{{ L.apellidos.1 }}" value="{{ v.apellidos|default:'' }}">
+          <div class="invalid-feedback">{{ e.apellidos }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="email">Correo electrónico</label>
+          <input type="email" class="form-control {% if e.email %}is-invalid{% endif %}" id="email" name="email" minlength="{{ L.email.0 }}" maxlength="{{ L.email.1 }}" value="{{ v.email|default:'' }}">
+          <div class="invalid-feedback">{{ e.email }}</div>
+        </div>
+        {% if es_cliente %}
+        <div class="col-md-6">
+          <label class="form-label" for="telefono">Teléfono</label>
+          <input type="tel" class="form-control {% if e.telefono %}is-invalid{% endif %}" id="telefono" name="telefono" minlength="{{ L.telefono.0 }}" maxlength="{{ L.telefono.1 }}" value="{{ v.telefono|default:'' }}">
+          <div class="invalid-feedback">{{ e.telefono }}</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="direccion">Dirección de residencia</label>
+          <input type="text" class="form-control {% if e.direccion %}is-invalid{% endif %}" id="direccion" name="direccion" minlength="{{ L.direccion.0 }}" maxlength="{{ L.direccion.1 }}" value="{{ v.direccion|default:'' }}">
+          <div class="invalid-feedback">{{ e.direccion }}</div>
+        </div>
+        {% endif %}
+        <div class="col-12"><hr><p class="mb-1 fw-bold">Cambiar contraseña (opcional)</p>
+          <small class="text-muted">Mínimo {{ L.clave.0 }} caracteres, con minúscula, mayúscula, número y carácter especial.</small></div>
+        <div class="col-md-6">
+          <label class="form-label" for="clave">Nueva contraseña</label>
+          <input type="password" class="form-control {% if e.clave %}is-invalid{% endif %}" id="clave" name="clave" maxlength="{{ L.clave.1 }}" autocomplete="new-password">
+          <div class="invalid-feedback">{{ e.clave }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="clave2">Confirmar contraseña</label>
+          <input type="password" class="form-control {% if e.clave2 %}is-invalid{% endif %}" id="clave2" name="clave2" maxlength="{{ L.clave.1 }}" autocomplete="new-password">
+          <div class="invalid-feedback">{{ e.clave2 }}</div>
+        </div>
+        <div class="col-12"><button type="submit" class="btn btn-primary">Guardar cambios</button> <a href="/Panel" class="btn btn-secondary">Volver</a></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% include 'Inc/footer.html' %}

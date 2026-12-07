@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#374151"/></linearGradient></defs>
+<rect width="600" height="450" fill="url(#g)"/><g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="150.0" cy="300" r="62.0" fill="none" stroke="#18181a" stroke-width="15.0"/><circle cx="150.0" cy="300" r="52.0" fill="none" stroke="#2b2b2f" stroke-width="3.0"/><circle cx="150.0" cy="300" r="34.0" fill="none" stroke="#9ca3af" stroke-width="3.0"/><circle cx="150.0" cy="300" r="12.0" fill="#9ca3af"/><circle cx="150.0" cy="300" r="24.0" fill="none" stroke="#f59e0b" stroke-width="3.0" stroke-dasharray="6.0 6.0"/><circle cx="450.0" cy="300" r="62.0" fill="none" stroke="#18181a" stroke-width="15.0"/><circle cx="450.0" cy="300" r="52.0" fill="none" stroke="#2b2b2f" stroke-width="3.0"/><circle cx="450.0" cy="300" r="34.0" fill="none" stroke="#9ca3af" stroke-width="3.0"/><circle cx="450.0" cy="300" r="12.0" fill="#9ca3af"/><circle cx="450.0" cy="300" r="24.0" fill="none" stroke="#f59e0b" stroke-width="3.0" stroke-dasharray="6.0 6.0"/>
+<path d="M175.0 292.0 L240.0 260.0" stroke="#6b7280" stroke-width="9.0" fill="none"/>
+<path d="M255.0 282.0 Q190.0 288.0 110.0 266.0" stroke="#cbd5e1" stroke-width="11.0" fill="none"/>
+<path d="M422.0 200.0 L450.0 300.0" stroke="#cbd5e1" stroke-width="9.0" fill="none"/>
+<rect x="245.0" y="245.0" width="105.0" height="48.0" rx="6.0" fill="#18181a"/>
+<path d="M255.0 255.0 L345.0 255.0 M255.0 265.0 L345.0 265.0 M255.0 275.0 L345.0 275.0" stroke="#3f3f46" stroke-width="3.0"/>
+<path d="M115.0 238.0 L205.0 202.0 Q230.0 192.0 255.0 192.0 Q310.0 150.0 365.0 178.0 L438.0 212.0 Q450.0 222.0 435.0 242.0 L370.0 262.0 L255.0 270.0 L180.0 276.0 Q130.0 274.0 115.0 238.0 Z" fill="#f59e0b"/>
+<path d="M150.0 244.0 L240.0 208.0 L320.0 200.0 L240.0 228.0 Z" fill="#111827" opacity=".92"/>
+<path d="M205.0 202.0 L255.0 192.0 L260.0 202.0 L208.0 210.0 Z" fill="#0a0a0b"/>
+<path d="M372.0 176.0 L412.0 140.0 L432.0 208.0 Z" fill="#a5b4fc" opacity=".55"/>
+<path d="M370.0 168.0 L352.0 158.0 L340.0 164.0" stroke="#d1d5db" stroke-width="7.0" fill="none"/>
+<ellipse cx="432.0" cy="226.0" rx="9.0" ry="13.0" fill="#fff" transform="rotate(20 432.0 226.0)"/>
+<circle cx="310.0" cy="270.0" r="9.0" fill="#111827" opacity=".9"/>
+</g></svg>

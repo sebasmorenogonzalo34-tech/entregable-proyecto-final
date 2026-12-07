@@ -1,0 +1,58 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Formulario Insertar Clientes</h1>
+ <div class="container text-center">
+  <form action="" method="post" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="nombre" placeholder="Nombre" name="nombre"
+       value="{{ nombre }}" required minlength="3" maxlength="100">
+      <label for="nombre">Nombre completo:</label>
+      <div class="invalid-feedback">Escriba el nombre (mínimo 3 letras).</div>
+     </div>
+     <div class="form-floating">
+      <input type="text" class="form-control" id="direccion" placeholder="Dirección" name="direccion"
+       value="{{ direccion }}" required maxlength="150">
+      <label for="direccion">Dirección:</label>
+      <div class="invalid-feedback">Escriba la dirección.</div>
+     </div>
+    </div>
+
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="documento" placeholder="Documento" name="documento"
+       value="{{ documento }}" required pattern="[0-9A-Za-z\-]{5,20}">
+      <label for="documento">Documento / NIT:</label>
+      <div class="invalid-feedback">Entre 5 y 20 caracteres (letras, números o guion).</div>
+     </div>
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="telefono" placeholder="Teléfono" name="telefono"
+       value="{{ telefono }}" required pattern="[0-9+\s()\-]{7,20}">
+      <label for="telefono">Teléfono:</label>
+      <div class="invalid-feedback">Escriba un teléfono válido.</div>
+     </div>
+     <div class="form-floating">
+      <input type="email" class="form-control" id="email" placeholder="name@example.com" name="email"
+       value="{{ email }}" required maxlength="50">
+      <label for="email">Email:</label>
+      <div class="invalid-feedback">Escriba un correo válido.</div>
+     </div>
+    </div>
+   </div>
+
+   <h5 class="text-danger mt-3">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">registrar</button>
+    <a href="/Cliente/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

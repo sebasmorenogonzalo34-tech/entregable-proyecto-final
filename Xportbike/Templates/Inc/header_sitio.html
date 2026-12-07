@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{% if meta_desc %}{{ meta_desc }}{% elif request.path == '/Productos' %}Motos deportivas y naked, cascos, indumentaria, repuestos y accesorios en {{ EMPRESA.nombre }}, Medellín.{% elif request.path == '/Servicios' %}Asesoría, mantenimiento, personalización y pruebas de manejo para tu moto en {{ EMPRESA.nombre }}.{% elif request.path == '/Contactenos' %}Escríbenos o visítanos: dirección, teléfono, horario y formulario de contacto de {{ EMPRESA.nombre }}.{% else %}{{ EMPRESA.nombre }}: motos deportivas y naked con visor 3D, taller, repuestos y accesorios en Medellín.{% endif %}">
+  <meta property="og:title" content="{{ EMPRESA.nombre }} | {{ EMPRESA.slogan }}">
+  <meta name="theme-color" content="#0a0a0b">
+  {% include 'Inc/libs_css.html' %}
+  {% if precarga %}<script src="{% static 'Js/precarga.js' %}?v={{ VER }}"></script>{% endif %}
+  <link rel="icon" href="{% static 'Img/sitio/logo.svg' %}">
+  <title>{{ EMPRESA.nombre }} | {{ EMPRESA.slogan }}</title>
+</head>
+<body class="sitio{% if embed %} embed{% endif %}">
+{% if precarga %}{% include 'Inc/precarga.html' %}{% endif %}
+{% if not embed %}<nav class="navbar navbar-expand-lg navbar-dark navbar-xport sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <img src="{% static 'Img/sitio/logo.svg' %}" alt="Logotipo {{ EMPRESA.nombre }}" height="42">
+      <span class="fw-bold">{{ EMPRESA.nombre }}</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuSitio"
+            aria-controls="menuSitio" aria-expanded="false" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menuSitio">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/Quienes-somos' %}active{% endif %}" href="/Quienes-somos">Quiénes somos</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/Servicios' %}active{% endif %}" href="/Servicios">Servicios</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/Productos' %}active{% endif %}" href="/Productos">Productos</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.path == '/Contactenos' %}active{% endif %}" href="/Contactenos">Contáctenos</a></li>
+        {% if user.is_authenticated %}
+        {% if ROL == 'Cliente' %}<li class="nav-item"><a class="nav-link" href="/Carrito"><i class="bi bi-cart3"></i> Carrito{% if CARRITO_N %} ({{ CARRITO_N }}){% endif %}</a></li>{% endif %}
+        <li class="nav-item ms-lg-2"><a class="btn btn-xport" href="/Panel"><i class="bi bi-person-circle"></i> Mi panel</a></li>
+        {% else %}
+        <li class="nav-item ms-lg-2">
+          <a class="btn btn-xport" href="/User/login"><i class="bi bi-box-arrow-in-right"></i> Ingresar</a>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>{% endif %}

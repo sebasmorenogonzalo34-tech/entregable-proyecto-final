@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% include 'Inc/libs_css.html' %}
+  <link rel="icon" href="{% static 'Img/sitio/logo.svg' %}">
+  <title>Xportbike | Panel {{ ROL|default:"" }}</title>
+</head>
+<body class="panel">
+<div class="px-wrap">
+<aside class="px-side" id="pxSide">
+  <a class="px-marca" href="/Panel"><img src="{% static 'Img/sitio/logo.svg' %}" alt="Xportbike" height="36"> <span>Xportbike</span></a>
+  <div class="px-rol"><i class="bi bi-person-circle"></i>
+    <div><b>{{ user.first_name|default:user.username }}</b><small>{{ ROL }}</small></div></div>
+  <nav class="px-menu">
+    <a href="/Panel" class="{% if request.path == '/Panel' %}on{% endif %}"><i class="bi bi-speedometer2"></i> Inicio</a>
+    {% if ROL == 'Cliente' %}
+    <a href="/Productos"><i class="bi bi-bag"></i> Catálogo</a>
+    <a href="/Servicios"><i class="bi bi-tools"></i> Servicios</a>
+    <a href="/Carrito" class="{% if request.path == '/Carrito' %}on{% endif %}"><i class="bi bi-cart3"></i> Mi carrito{% if CARRITO_N %} <span class="px-badge">{{ CARRITO_N }}</span>{% endif %}</a>
+    <a href="/Panel/pedidos" class="{% if '/Panel/pedidos' in request.path %}on{% endif %}"><i class="bi bi-receipt"></i> Mis pedidos</a>
+    {% else %}
+    <div class="px-grupo">Gestión</div>
+    <a href="/Cliente/mostrar" class="{% if '/Cliente' in request.path %}on{% endif %}"><i class="bi bi-people-fill"></i> Clientes<span class="px-mas" data-href="/Cliente/insertar" title="Nuevo cliente">+</span></a>
+    <a href="/Producto/mostrar" class="{% if '/Producto' in request.path %}on{% endif %}"><i class="bi bi-speedometer"></i> Productos<span class="px-mas" data-href="/Producto/insertar" title="Nuevo producto">+</span></a>
+    <a href="/Servicio/mostrar" class="{% if '/Servicio' in request.path %}on{% endif %}"><i class="bi bi-tools"></i> Servicios<span class="px-mas" data-href="/Servicio/insertar" title="Nuevo servicio">+</span></a>
+    <a href="/Venta/mostrar" class="{% if '/Venta' in request.path %}on{% endif %}"><i class="bi bi-cash-coin"></i> Ventas<span class="px-mas" data-href="/Venta/insertar" title="Registrar venta">+</span></a>
+    <a href="/Panel/pedidos" class="{% if '/Panel/pedidos' in request.path %}on{% endif %}"><i class="bi bi-receipt"></i> Pedidos web</a>
+    <a href="/Panel/mensajes" class="{% if '/Panel/mensajes' in request.path %}on{% endif %}"><i class="bi bi-envelope"></i> Mensajes{% if MENSAJES_NUEVOS %} <span class="px-badge">{{ MENSAJES_NUEVOS }}</span>{% endif %}</a>
+    {% if ROL == 'Administrador' %}
+    <div class="px-grupo">Administración</div>
+    <a href="/Usuario/mostrar" class="{% if '/Usuario' in request.path %}on{% endif %}"><i class="bi bi-person-badge-fill"></i> Usuarios y roles<span class="px-mas" data-href="/Usuario/insertar" title="Nuevo usuario">+</span></a>
+    {% endif %}
+    {% endif %}
+    <div class="px-grupo">Mi cuenta</div>
+    <a href="/Panel/perfil" class="{% if request.path == '/Panel/perfil' %}on{% endif %}"><i class="bi bi-person-gear"></i> Mi perfil</a>
+    <a href="/" target="_blank"><i class="bi bi-globe"></i> Ver sitio web</a>
+    <a href="/User/salir"><i class="bi bi-box-arrow-right"></i> Salir</a>
+  </nav>
+</aside>
+<div class="px-cuerpo">
+<header class="px-top">
+  <button class="px-burger" type="button" aria-label="Abrir menú" onclick="document.getElementById('pxSide').classList.toggle('abierto')"><i class="bi bi-list"></i></button>
+  <strong>Panel {{ ROL|lower }}</strong>
+  <span class="ms-auto text-muted small d-none d-md-inline">{{ user.email }}</span>
+</header>
+<main class="py-4">

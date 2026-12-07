@@ -1,0 +1,48 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Listado de Clientes</h1>
+ <a href="/Cliente/insertar">
+  <button type="button" class="btn btn-success">registrar</button></a>
+ <br><br>
+ <div class="table-responsive">
+ <table class="table table-hover align-middle">
+  <thead class="table-primary">
+   <tr>
+    <th scope="col">Nombre</th>
+    <th scope="col">Documento</th>
+    <th scope="col">Teléfono</th>
+    <th scope="col">Correo</th>
+    <th scope="col">Dirección</th>
+    <th scope="col">Estado</th>
+    <th scope="col">Acciones</th>
+   </tr>
+  </thead>
+  <tbody>
+   {% for t in mostrar %}
+   <tr>
+    <th scope="row">{{ t.1 }}</th>
+    <td>{{ t.2 }}</td>
+    <td>{{ t.3 }}</td>
+    <td>{{ t.4 }}</td>
+    <td>{{ t.5 }}</td>
+    <td><span class="badge bg-success">{{ t.6 }}</span></td>
+    <td class="text-nowrap">
+     <a href="/Cliente/editar/{{ t.0 }}" class="btn btn-success btn-sm">Editar</a>
+     <button class="btn btn-danger btn-sm" onclick="borrar('formu{{ t.0 }}', 'Se eliminará el cliente {{ t.1|escapejs }}.')">Eliminar</button>
+     <form action="/Cliente/eliminar" method="POST" id="formu{{ t.0 }}">
+      {% csrf_token %}
+      <input type="hidden" name="idcli" value="{{ t.0 }}">
+     </form>
+    </td>
+   </tr>
+   {% empty %}
+   <tr><td colspan="7" class="text-center text-muted">No hay clientes registrados.</td></tr>
+   {% endfor %}
+  </tbody>
+ </table>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

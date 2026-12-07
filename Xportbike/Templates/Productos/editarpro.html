@@ -1,0 +1,95 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1 class="text-center">Formulario Actualizar Productos</h1>
+ <div class="container text-center">
+  <form action="" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="nombre" placeholder="Nombre" name="nombre"
+       value="{{ produc.nombre }}" required minlength="3" maxlength="60">
+      <label for="nombre">Nombre:</label>
+      <div class="invalid-feedback">Escriba el nombre (mínimo 3 letras)</div>
+     </div>
+     <div class="form-floating mb-3">
+      <input type="number" class="form-control" id="precio" placeholder="Precio" name="precio"
+       value="{{ produc.precio|stringformat:'s' }}" required min="1" step="1">
+      <label for="precio">Precio:</label>
+      <div class="invalid-feedback">Escriba un precio mayor a 0</div>
+     </div>
+     <div class="form-floating">
+      <input type="date" class="form-control" id="fecha" placeholder="Fecha" name="fecha"
+       value="{{ produc.fecha }}" required>
+      <label for="fecha">Fecha:</label>
+      <div class="invalid-feedback">Seleccione la fecha</div>
+     </div>
+    </div>
+
+    <div class="col-md-6">
+     <div class="mb-3 d-flex align-items-center gap-3">
+      <img src="{% static 'Img/productos/' %}{{ produc.foto }}" width="70" height="70" class="rounded border object-fit-cover" alt="Foto actual">
+      <div class="form-floating flex-grow-1">
+       <input type="file" class="form-control" id="foto" placeholder="Foto" name="foto" accept="image/*">
+       <label for="foto">Cambiar foto (opcional):</label>
+      </div>
+     </div>
+     <div class="form-floating mb-3">
+      <input type="number" class="form-control" id="cantidad" placeholder="Cantidad" name="cantidad"
+       value="{{ produc.cantidad|stringformat:'s' }}" required min="0" step="1">
+      <label for="cantidad">Cantidad:</label>
+      <div class="invalid-feedback">Escriba la cantidad (0 o más)</div>
+     </div>
+     <div class="form-floating">
+      <select class="form-select" id="categoria" name="categoria" required>
+       {% for c in categorias %}
+       <option value="{{ c }}" {% if c == produc.categoria %}selected{% endif %}>{{ c }}</option>
+       {% endfor %}
+      </select>
+      <label for="categoria">Categoría:</label>
+     </div>
+    </div>
+
+    <div class="col-12">
+     <div class="form-floating">
+      <select class="form-select" id="modelo3d" name="modelo3d">
+       <option value="">Sin modelo 3D</option>
+       {% if produc.modelo3d|slice:":7" == "subido_" %}<option value="{{ produc.modelo3d }}" selected>Modelo 3D subido (actual)</option>{% endif %}
+       {% for slug, texto in modelos %}
+       <option value="{{ slug }}" {% if slug == produc.modelo3d %}selected{% endif %}>{{ texto }}</option>
+       {% endfor %}
+      </select>
+      <label for="modelo3d">Modelo 3D interactivo (opcional):</label>
+     </div>
+    </div>
+
+    <div class="col-12">
+     <label for="glb" class="form-label small mb-1">O sube tu propio modelo 3D (archivo .glb, máx. 30 MB):</label>
+     <input type="file" class="form-control" id="glb" name="glb" accept=".glb,model/gltf-binary">
+     <div class="form-text">Si subes un archivo, se usa en lugar del modelo elegido arriba. Se muestra con una ficha básica (nombre, precio, descripción y fotos).</div>
+    </div>
+
+    <div class="col-12">
+     <div class="form-floating">
+      <input type="text" class="form-control" id="descripcion" placeholder="Descripción" name="descripcion"
+       value="{{ produc.descripcion }}" required maxlength="250">
+      <label for="descripcion">Descripción:</label>
+      <div class="invalid-feedback">Escriba la descripción</div>
+     </div>
+    </div>
+   </div>
+
+   <h5 class="text-danger mt-3">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+    <a href="/Producto/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

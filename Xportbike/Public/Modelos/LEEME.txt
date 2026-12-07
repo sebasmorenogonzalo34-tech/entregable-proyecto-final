@@ -1,0 +1,11 @@
+Copie aquí los 13 archivos .glb de las motos (los mismos nombres que usted descargó):
+
+2008_kawasaki_ninja_zx-10r-em.glb          2011_yamaha_xj6f.glb
+2017_suzuki_gsx-r_600.glb                  2021_kawasaki_ninja_h2r.glb
+2023_honda_crf1100l_africa_twin.glb        2024_ducati_streetfighter_v4_s.glb
+2025_yamaha_mt-09_sp_v4.glb                aprilia_rsv4.glb
+bmw_s1000_rr.glb                           honda_cbr650r.glb
+honda_nr750_1994.glb                       mv_agusta_brutale_1000_serie_oro_2019.glb
+yamaha_yzf-r1_race.glb
+
+Si algún archivo pesa mucho, ejecute:  python optimizar_modelos.py   (ver README.md)

@@ -1,0 +1,3 @@
+Fotos de Honda NR750.
+Pon aquí imágenes .jpg, .png o .webp (1.jpg, 2.jpg, 3.jpg...).
+La primera (1.jpg) es la portada que se ve en el inicio y en Productos; las demás salen como galería en la página de la moto.

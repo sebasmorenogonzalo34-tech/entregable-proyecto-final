@@ -1,0 +1,27 @@
+{% load static %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="pag">
+<div class="container">
+  <section class="pag-hero" style="--img:url('{% static 'Img/sitio/escena2.jpg' %}')">
+    <div class="pag-hero-in"><small>Nuestra empresa</small><h1>Quiénes somos</h1><p>Pasión por la velocidad, respaldo en cada kilómetro.</p></div>
+  </section>
+
+  <div class="qs-grid">
+    <div class="qs-card" style="grid-column: 1 / -1">
+      <i class="bi bi-building"></i>
+      <h3>{{ EMPRESA.nombre }}</h3>
+      <p>Somos una empresa de Medellín dedicada a la venta de motocicletas deportivas y naked, equipo de protección, repuestos y accesorios, con taller propio para mantenimiento y personalización. Nuestro sitio permite conocer cada moto en 3D, comparar sus partes y comprar de forma sencilla.</p>
+    </div>
+    <div class="qs-card"><i class="bi bi-bullseye"></i><h3>Misión</h3>
+      <p>Acercar a los motociclistas las mejores motos y el mejor equipo, con asesoría honesta, servicio técnico de calidad y una experiencia de compra clara y segura.</p></div>
+    <div class="qs-card"><i class="bi bi-eye"></i><h3>Visión</h3>
+      <p>Ser la comunidad motera de referencia en Colombia, reconocida por su tecnología, su cercanía con el cliente y su pasión por el motociclismo.</p></div>
+    <div class="qs-card"><i class="bi bi-stars"></i><h3>Valores</h3>
+      <ul class="mb-0"><li>Seguridad ante todo</li><li>Transparencia con el cliente</li><li>Pasión por la velocidad</li><li>Compromiso con el servicio</li></ul></div>
+  </div>
+  <div class="text-center mb-4"><a href="/Contactenos" class="pill pill-claro">Contáctanos <i class="bi bi-arrow-right"></i></a></div>
+</div>
+</main>
+
+{% include 'Inc/footer_sitio.html' %}

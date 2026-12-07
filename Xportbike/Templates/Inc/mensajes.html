@@ -1,0 +1,15 @@
+{% if messages %}
+<script>
+(function () {
+  var msgs = [{% for m in messages %}{t: "{{ m.tags|escapejs }}", m: "{{ m|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}];
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  var icon = msgs.some(function (x) { return x.t === 'error'; }) ? 'error' : msgs[0].t;
+  Swal.fire({
+    icon: icon,
+    title: icon === 'success' ? '¡Guardado!' : (icon === 'error' ? 'Ocurrió un error' : 'Atención'),
+    html: msgs.map(function (x) { return esc(x.m); }).join('<br>'),
+    confirmButtonColor: '#e10600'
+  });
+})();
+</script>
+{% endif %}

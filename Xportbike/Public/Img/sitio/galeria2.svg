@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05070d"/><stop offset="1" stop-color="#0f1b3a"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#g)"/><g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="175.0" cy="380" r="93.0" fill="none" stroke="#18181a" stroke-width="22.5"/><circle cx="175.0" cy="380" r="78.0" fill="none" stroke="#2b2b2f" stroke-width="4.5"/><circle cx="175.0" cy="380" r="51.0" fill="none" stroke="#9ca3af" stroke-width="4.5"/><circle cx="175.0" cy="380" r="18.0" fill="#9ca3af"/><circle cx="175.0" cy="380" r="36.0" fill="none" stroke="#0b3d91" stroke-width="4.5" stroke-dasharray="9.0 9.0"/><circle cx="625.0" cy="380" r="93.0" fill="none" stroke="#18181a" stroke-width="22.5"/><circle cx="625.0" cy="380" r="78.0" fill="none" stroke="#2b2b2f" stroke-width="4.5"/><circle cx="625.0" cy="380" r="51.0" fill="none" stroke="#9ca3af" stroke-width="4.5"/><circle cx="625.0" cy="380" r="18.0" fill="#9ca3af"/><circle cx="625.0" cy="380" r="36.0" fill="none" stroke="#0b3d91" stroke-width="4.5" stroke-dasharray="9.0 9.0"/>
+<path d="M212.5 368.0 L310.0 320.0" stroke="#6b7280" stroke-width="13.5" fill="none"/>
+<path d="M332.5 353.0 Q235.0 362.0 115.0 329.0" stroke="#cbd5e1" stroke-width="16.5" fill="none"/>
+<path d="M583.0 230.0 L625.0 380.0" stroke="#cbd5e1" stroke-width="13.5" fill="none"/>
+<rect x="317.5" y="297.5" width="157.5" height="72.0" rx="9.0" fill="#18181a"/>
+<path d="M332.5 312.5 L467.5 312.5 M332.5 327.5 L467.5 327.5 M332.5 342.5 L467.5 342.5" stroke="#3f3f46" stroke-width="4.5"/>
+<path d="M122.5 287.0 L257.5 233.0 Q295.0 218.0 332.5 218.0 Q415.0 155.0 497.5 197.0 L607.0 248.0 Q625.0 263.0 602.5 293.0 L505.0 323.0 L332.5 335.0 L220.0 344.0 Q145.0 341.0 122.5 287.0 Z" fill="#0b3d91"/>
+<path d="M175.0 296.0 L310.0 242.0 L430.0 230.0 L310.0 272.0 Z" fill="#fff" opacity=".92"/>
+<path d="M257.5 233.0 L332.5 218.0 L340.0 233.0 L262.0 245.0 Z" fill="#0a0a0b"/>
+<path d="M508.0 194.0 L568.0 140.0 L598.0 242.0 Z" fill="#a5b4fc" opacity=".55"/>
+<path d="M505.0 182.0 L478.0 167.0 L460.0 176.0" stroke="#d1d5db" stroke-width="10.5" fill="none"/>
+<ellipse cx="598.0" cy="269.0" rx="13.5" ry="19.5" fill="#fff" transform="rotate(20 598.0 269.0)"/>
+<circle cx="415.0" cy="335.0" r="13.5" fill="#fff" opacity=".9"/>
+</g><text x="400.0" y="578" font-family="Arial,sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" opacity=".9">Naked</text></svg>

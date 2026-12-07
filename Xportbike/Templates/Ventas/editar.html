@@ -1,0 +1,49 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1 class="text-center">Actualizar Venta #{{ venta.id }}</h1>
+ <p class="text-center text-muted">Producto: <b>{{ venta.producto.nombre }}</b> (el producto no se puede cambiar; si es necesario elimine la venta y registre una nueva).</p>
+ <div class="container text-center">
+  <form action="" method="post" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <select class="form-select" id="cliente" name="cliente" required>
+       {% for c in clientes %}
+       <option value="{{ c.id }}" {% if sel_cliente %}{% if c.id|stringformat:'s' == sel_cliente %}selected{% endif %}{% elif c.id == venta.cliente_id %}selected{% endif %}>{{ c.nombre }} - {{ c.documento }}</option>
+       {% endfor %}
+      </select>
+      <label for="cliente">Cliente:</label>
+     </div>
+    </div>
+    <div class="col-md-3">
+     <div class="form-floating">
+      <input type="number" class="form-control" id="cantidad" placeholder="Cantidad" name="cantidad"
+       value="{{ cantidad|default:venta.cantidad|stringformat:'s' }}" required min="1" step="1">
+      <label for="cantidad">Cantidad:</label>
+      <div class="invalid-feedback">Escriba una cantidad mayor a 0</div>
+     </div>
+    </div>
+    <div class="col-md-3">
+     <div class="form-floating">
+      <input type="date" class="form-control" id="fecha" placeholder="Fecha" name="fecha"
+       value="{{ fecha|default:venta.fecha }}" required>
+      <label for="fecha">Fecha:</label>
+      <div class="invalid-feedback">Seleccione la fecha</div>
+     </div>
+    </div>
+   </div>
+   <h5 class="text-danger mt-3">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+    <a href="/Venta/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

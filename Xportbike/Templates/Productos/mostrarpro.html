@@ -1,0 +1,136 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Listado de Productos</h1>
+ <a href="/Producto/insertar">
+  <button type="button" class="btn btn-success">registrar</button></a>
+ <br><br>
+ <div class="card-group">
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4">
+
+   {% for t in mostrar %}
+   <div class="col">
+    <div class="card h-100 tarjeta">
+     <img src="{% static 'Img/productos/' %}{{ t.foto }}" class="card-img-top" alt="{{ t.nombre }}">
+     <div class="card-body">
+      <span class="badge bg-dark mb-2">{{ t.categoria }}</span>
+      <h3 class="h5">{{ t.nombre }}</h3>
+      <p class="card-text">{{ t.descripcion }}</p>
+      <p class="card-text"><strong>Precio:</strong> $ {{ t.precio|intcomma }}</p>
+      <p class="card-text"><strong>Cantidad:</strong> {{ t.cantidad }}
+       {% if t.cantidad == 0 %}<span class="badge bg-danger">Agotado</span>{% elif t.cantidad < 5 %}<span class="badge bg-warning text-dark">Poco stock</span>{% endif %}</p>
+      <p class="card-text"><strong>Fecha:</strong> {{ t.fecha }}</p>
+
+      <div class="d-flex justify-content-center">
+       <!--editar-->
+       <a href="/Producto/editar/{{ t.id }}"><i class="fa fa-pencil fa-3x text-info me-4"></i></a>
+       <!--detalle api modal-->
+       <a href="#" onclick="Consuapi('{{ t.id }}'); return false;"><i class="fa fa-info-circle fa-3x text-success me-4"></i></a>
+       <!--borrar-->
+       <a href="#" onclick="borrar('formu{{ t.id }}', 'Se eliminará el producto {{ t.nombre|escapejs }}.'); return false;"><i class="fa fa-trash fa-3x text-danger me-4"></i></a>
+       <form action="/Producto/eliminar" method="POST" id="formu{{ t.id }}">
+        {% csrf_token %}
+        <input type="hidden" name="idpro" value="{{ t.id }}">
+       </form>
+      </div>
+     </div>
+    </div>
+   </div>
+   {% empty %}
+   <div class="col-12"><p class="text-muted">No hay productos registrados.</p></div>
+   {% endfor %}
+
+  </div>
+ </div>
+ <br>
+
+ <!-- Modal -->
+ <div class="modal fade modal-lg" id="modaproducto" tabindex="-1" aria-labelledby="titleproducto" aria-hidden="true">
+  <div class="modal-dialog">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h1 class="modal-title fs-5" id="titleproducto"></h1>
+     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+     <div class="text-center fs-5">
+      <img src="" class="img-fluid mb-3" id="imgproducto" alt="Foto del producto" style="max-height:320px">
+      <div id="descri"></div>
+      <p id="categoria"></p>
+      <p id="cantidad"></p>
+      <p id="precio"></p>
+      <p id="fecha"></p>
+     </div>
+    </div>
+    <div class="modal-footer">
+     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+     <button type="button" class="btn btn-primary" onclick="Imprimirpdf()">imprimir pdf</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <br><br>
+</div>
+
+{% if USAR_CDN %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+{% else %}
+<script src="{% static 'Js/jspdf.umd.min.js' %}"></script>
+{% endif %}
+<script>
+ var detalle = {};   // datos del producto que se muestra en el modal
+
+ function Consuapi(idpro) {
+  const tokenpro = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  fetch('/Producto/api', {
+   method: 'POST',
+   headers: {
+    'Content-Type': 'application/json',
+    'X-CSRFToken': tokenpro   // viene del token
+   },
+   body: JSON.stringify({
+    idpro: idpro   // consulta el id
+   })
+  })
+   .then(Response => Response.json())
+   .then(data => {
+    if (data.length !== 0) {
+     var f = data[0].fields;
+     detalle = f;
+     document.getElementById('titleproducto').textContent = f.nombre;
+     document.getElementById('imgproducto').src = "{% static 'Img/productos/' %}" + f.foto;
+     document.getElementById('descri').innerHTML = "<b>Descripción: </b>" + $('<div>').text(f.descripcion).html();
+     document.getElementById('categoria').innerHTML = "<b>Categoría: </b>" + $('<div>').text(f.categoria).html();
+     document.getElementById('cantidad').innerHTML = "<b>Cantidad: </b>" + f.cantidad;
+     document.getElementById('precio').innerHTML = "<b>Precio: </b>$ " + Number(f.precio).toLocaleString('es-CO');
+     document.getElementById('fecha').innerHTML = "<b>Fecha: </b>" + f.fecha;
+     $('#modaproducto').modal('show');
+    } else {
+     Swal.fire({icon: "error", title: "Oops...", text: "No se encontró el producto.", confirmButtonColor: '#e10600'});
+    }
+   })
+   .catch((error) => {
+    console.log("hubo error", error);
+    Swal.fire({icon: "error", title: "Oops...", text: "No se pudo consultar el producto.", confirmButtonColor: '#e10600'});
+   });
+ }
+
+ function Imprimirpdf() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'mm', 'a4');
+  doc.setFontSize(18);
+  doc.text("Xportbike - Detalle del producto", 10, 15);
+  doc.setFontSize(12);
+  doc.text("Nombre producto: " + detalle.nombre, 10, 30);
+  doc.text("Categoría: " + detalle.categoria, 10, 40);
+  doc.text("Descripción: " + detalle.descripcion, 10, 50, {maxWidth: 190});
+  doc.text("Cantidad: " + detalle.cantidad, 10, 70);
+  doc.text("Precio: $ " + Number(detalle.precio).toLocaleString('es-CO'), 10, 80);
+  doc.text("Fecha: " + detalle.fecha, 10, 90);
+  doc.save("detalleproducto.pdf");
+ }
+</script>
+
+{% include 'Inc/footer.html' %}

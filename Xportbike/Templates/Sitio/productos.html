@@ -1,0 +1,43 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="pag">
+<div class="container">
+  <section class="pag-hero" style="--img:url('{% static 'Img/sitio/escena3.jpg' %}')">
+    <div class="pag-hero-in">
+      <small>Catálogo</small>
+      <h1>Nuestros productos</h1>
+      <p>Motos, cascos, indumentaria, repuestos y accesorios.</p>
+    </div>
+  </section>
+
+  <div class="pag-chips">
+    <a href="/Productos" class="{% if not cat %}on{% endif %}">Todos</a>
+    {% for c in categorias %}<a href="/Productos?cat={{ c }}" class="{% if cat == c %}on{% endif %}">{{ c }}</a>{% endfor %}
+  </div>
+
+  <div class="pc-grid">
+    {% for p in productos %}
+    <a class="pc" href="/Moto/{{ p.id }}" style="--h:{{ p.hue }};--s:{{ p.sat }}" {% if p.archivo %}data-glb="{% static 'Modelos/' %}{{ p.archivo }}"{% endif %}>
+      <div class="pc-img">
+        {% if p.img %}<img src="{% static p.img %}" alt="{{ p.nombre }}" loading="lazy"{% if p.recorte %} class="recorte"{% endif %}>{% elif p.marca %}<div class="pc-vacio"><b>{{ p.marca }}</b></div>{% else %}<div class="pc-vacio"><i class="bi {{ p.icono }}"></i></div>{% endif %}
+      </div>
+      <div class="pc-txt">
+        <small>{{ p.categoria }}{% if p.modelo3d %} · <i class="bi bi-badge-3d"></i> 3D{% endif %}</small>
+        <h3>{{ p.nombre }}</h3>
+        <p>{{ p.descripcion|truncatechars:110 }}</p>
+        <div class="pc-pie">
+          <span class="pc-precio">$ {{ p.precio|intcomma }}</span>
+          {% if p.cantidad > 0 %}<span class="pc-estado">Disponible</span>{% else %}<span class="pc-estado no">Agotado</span>{% endif %}
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="pag-vacio"><i class="bi bi-speedometer"></i><p>No hay productos en esta categoría.</p></div>
+    {% endfor %}
+  </div>
+</div>
+</main>
+
+{% include 'Inc/footer_sitio.html' %}

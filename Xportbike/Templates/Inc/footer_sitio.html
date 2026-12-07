@@ -1,0 +1,38 @@
+{% load static %}
+{% if not embed %}<footer class="footer-sitio pie">
+  <div class="container pie-in">
+    <a href="/" class="pie-logo" aria-label="{{ EMPRESA.nombre }}"><img src="{% static 'Img/sitio/logo.svg' %}" alt="{{ EMPRESA.nombre }}"></a>
+
+    <a class="pie-pildora" href="https://wa.me/{{ EMPRESA.whatsapp }}" target="_blank" rel="noopener">
+      <span class="pie-pildora-tit"><img src="{% static 'Img/sitio/logo.svg' %}" alt="" height="34"> ESCRÍBENOS POR WHATSAPP</span>
+      <span class="pie-pildora-txt">Cuéntanos qué moto te gusta y te respondemos con precios, disponibilidad y cómo agendar tu visita al taller.</span>
+    </a>
+
+    <div class="pie-redes">
+      <a href="https://wa.me/{{ EMPRESA.whatsapp }}" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+      <a href="{{ REDES.instagram }}" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+      <a href="{{ REDES.facebook }}" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="{{ REDES.youtube }}" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+      <a href="{{ REDES.tiktok }}" target="_blank" rel="noopener" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
+    </div>
+
+    <nav class="pie-links" aria-label="Pie de página">
+      <a href="/">Home</a><a href="/Quienes-somos">Quiénes somos</a><a href="/Servicios">Servicios</a><a href="/Productos">Productos</a><a href="/Contactenos">Contáctenos</a><a href="/User/login">Ingresar</a>
+    </nav>
+
+    <div class="pie-datos">
+      <span><i class="bi bi-geo-alt-fill"></i> {{ EMPRESA.direccion }}</span>
+      <span><i class="bi bi-telephone-fill"></i> {{ EMPRESA.telefono }}</span>
+      <span><i class="bi bi-envelope-fill"></i> {{ EMPRESA.email }}</span>
+      <span><i class="bi bi-clock-fill"></i> {{ EMPRESA.horario }}</span>
+    </div>
+
+    <p class="pie-copy">&copy; {% now "Y" %} {{ EMPRESA.nombre }}. Todos los derechos reservados.</p>
+  </div>
+</footer>{% endif %}
+{% if not embed %}<a class="wa-flota" href="https://wa.me/{{ EMPRESA.whatsapp }}?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20{{ EMPRESA.nombre|urlencode }}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></a>{% endif %}
+{% include 'Inc/libs_js.html' %}
+<script src="{% static 'Js/sitio.js' %}?v={{ VER }}"></script>
+{% include 'Inc/mensajes.html' %}
+</body>
+</html>

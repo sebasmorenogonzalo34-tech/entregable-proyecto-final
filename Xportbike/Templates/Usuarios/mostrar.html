@@ -1,0 +1,48 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Listado de Usuarios</h1>
+ <a href="/Usuario/insertar">
+  <button type="button" class="btn btn-success">registrar</button></a>
+ <br><br>
+ <div class="table-responsive">
+ <table class="table table-hover align-middle">
+  <thead class="table-primary">
+   <tr>
+    <th scope="col">Usuario</th>
+    <th scope="col">Nombre</th>
+    <th scope="col">Correo</th>
+    <th scope="col">Rol</th>
+    <th scope="col">Último ingreso</th>
+    <th scope="col">Estado</th>
+    <th scope="col">Acciones</th>
+   </tr>
+  </thead>
+  <tbody>
+   {% for t in mostrar %}
+   <tr>
+    <th scope="row">{{ t.username }}{% if t.is_superuser %} <span class="badge bg-dark">super</span>{% endif %}</th>
+    <td>{{ t.first_name }} {{ t.last_name }}</td>
+    <td>{{ t.email }}</td>
+    <td><span class="badge {% if t.rol == 'Administrador' %}bg-danger{% elif t.rol == 'Empleado' %}bg-primary{% else %}bg-secondary{% endif %}">{{ t.rol }}</span></td>
+    <td>{{ t.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+    <td>{% if t.is_active %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}</td>
+    <td class="text-nowrap">
+     <a href="/Usuario/editar/{{ t.id }}" class="btn btn-success btn-sm">Editar</a>
+     {% if t.id != user.id %}
+     <button class="btn btn-danger btn-sm" onclick="borrar('formu{{ t.id }}', 'Se eliminará el usuario {{ t.username|escapejs }}.')">Eliminar</button>
+     <form action="/Usuario/eliminar" method="POST" id="formu{{ t.id }}">
+      {% csrf_token %}
+      <input type="hidden" name="idusu" value="{{ t.id }}">
+     </form>
+     {% endif %}
+    </td>
+   </tr>
+   {% endfor %}
+  </tbody>
+ </table>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}

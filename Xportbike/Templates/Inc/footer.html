@@ -1,0 +1,50 @@
+{% load static %}
+</main>
+<footer class="panel-footer text-center py-3">
+  <small>&copy; {% now "Y" %} Xportbike · Panel de gestión</small>
+</footer>
+</div>
+</div>
+{% include 'Inc/libs_js.html' %}
+<script src="{% static 'Js/menu.js' %}"></script>
+<script>
+  // Los "+" del menú lateral llevan al formulario de nuevo registro
+  document.querySelectorAll('.px-mas').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); window.location.href = b.getAttribute('data-href'); });
+  });
+  // Validación de formularios (Bootstrap): se aplica a todo form con la clase needs-validation
+  (() => {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+          Swal.fire({icon: 'error', title: 'Revise el formulario', text: 'Hay campos vacíos o con datos no válidos.', confirmButtonColor: '#e10600'})
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+  })()
+
+  // Confirmación de borrado con SweetAlert
+  function borrar(formId, texto) {
+    Swal.fire({
+      title: '¿Está seguro?',
+      text: texto || 'Esta acción no se puede deshacer.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc3545',
+      cancelButtonText: 'Cancelar',
+      confirmButtonText: 'Sí, eliminar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        document.getElementById(formId).submit();
+      }
+    });
+  }
+</script>
+{% include 'Inc/mensajes.html' %}
+</body>
+</html>

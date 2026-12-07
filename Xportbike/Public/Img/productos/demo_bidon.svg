@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a00"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs>
+<rect width="600" height="450" fill="url(#g)"/><g><rect x="246.0" y="110.0" width="108.0" height="240.0" rx="31.2" fill="#fff"/>
+<rect x="268.8" y="76.4" width="62.4" height="43.199999999999996" rx="9.6" fill="#111827"/>
+<rect x="246.0" y="206.0" width="108.0" height="72.0" fill="#fff" opacity=".9"/>
+<text x="300" y="256.4" font-family="Arial" font-weight="bold" font-size="26.4" text-anchor="middle" fill="#111827">XB</text></g></svg>

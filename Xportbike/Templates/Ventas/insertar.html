@@ -1,0 +1,70 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1 class="text-center">Registrar Venta</h1>
+ <div class="container text-center">
+  <form action="" method="post" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <select class="form-select" id="cliente" name="cliente" required>
+       <option value="">Seleccione opción</option>
+       {% for c in clientes %}
+       <option value="{{ c.id }}" {% if c.id|stringformat:'s' == sel_cliente %}selected{% endif %}>{{ c.nombre }} - {{ c.documento }}</option>
+       {% endfor %}
+      </select>
+      <label for="cliente">Cliente:</label>
+      <div class="invalid-feedback">Seleccione el cliente</div>
+     </div>
+     <div class="form-floating">
+      <input type="number" class="form-control" id="cantidad" placeholder="Cantidad" name="cantidad"
+       value="{{ cantidad }}" required min="1" step="1">
+      <label for="cantidad">Cantidad:</label>
+      <div class="invalid-feedback">Escriba una cantidad mayor a 0</div>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <select class="form-select" id="producto" name="producto" required>
+       <option value="" data-precio="0">Seleccione opción</option>
+       {% for p in productos %}
+       <option value="{{ p.id }}" data-precio="{{ p.precio|stringformat:'s' }}" {% if p.id|stringformat:'s' == sel_producto %}selected{% endif %}>{{ p.nombre }} (stock: {{ p.cantidad }})</option>
+       {% endfor %}
+      </select>
+      <label for="producto">Producto:</label>
+      <div class="invalid-feedback">Seleccione el producto</div>
+     </div>
+     <div class="form-floating">
+      <input type="date" class="form-control" id="fecha" placeholder="Fecha" name="fecha"
+       value="{{ fecha|default:hoy }}" required>
+      <label for="fecha">Fecha:</label>
+      <div class="invalid-feedback">Seleccione la fecha</div>
+     </div>
+    </div>
+   </div>
+   <div class="alert alert-dark mt-4 d-inline-block">Total a pagar: <strong id="total">$ 0</strong></div>
+   <h5 class="text-danger mt-2">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">registrar</button>
+    <a href="/Venta/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+<script>
+ // Calcula el total en pantalla (el servidor lo vuelve a calcular al guardar)
+ function calcular() {
+  var op = document.getElementById('producto').selectedOptions[0];
+  var precio = op ? Number(op.dataset.precio) : 0;
+  var cant = Number(document.getElementById('cantidad').value) || 0;
+  document.getElementById('total').textContent = '$ ' + (precio * cant).toLocaleString('es-CO');
+ }
+ document.getElementById('producto').addEventListener('change', calcular);
+ document.getElementById('cantidad').addEventListener('input', calcular);
+ calcular();
+</script>
+{% include 'Inc/footer.html' %}

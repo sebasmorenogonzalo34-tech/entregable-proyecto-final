@@ -1,0 +1,36 @@
+{% load static %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="auth">
+<div class="container">
+  <div class="auth-card">
+    <div class="auth-lado" style="--img:url('{% static 'Img/sitio/escena2.jpg' %}')">
+      <h2>Bienvenido de nuevo</h2>
+      <p>Ingresa para ver tus pedidos, gestionar tu perfil y comprar más rápido.</p>
+    </div>
+    <div class="auth-form">
+      <h1>Iniciar sesión</h1>
+      <p class="sub">Entra con tu correo electrónico o tu nombre de usuario.</p>
+      {% if mensajeerror %}<div class="auth-alerta" role="alert"><i class="bi bi-exclamation-triangle"></i> {{ mensajeerror }}</div>{% endif %}
+      <form action="/User/login{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" method="POST" id="formLogin" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="usu">Correo o usuario</label>
+          <input type="text" class="form-control" id="usu" name="usu" maxlength="40" autocomplete="username" value="{{ usu|default:'' }}">
+          <div class="fb" id="fb-usu"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="pass2">Contraseña</label>
+          <input type="password" class="form-control" id="pass2" name="pass" maxlength="64" autocomplete="current-password">
+          <div class="fb" id="fb-pass"></div>
+        </div>
+        <button type="submit" class="btn-auth" id="btnLogin">Ingresar</button>
+      </form>
+      <p class="mt-3 mb-0 text-center">¿Aún no tienes cuenta? <a href="/User/registro">Crea una aquí</a></p>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="{% static 'Js/auth.js' %}?v={{ VER }}"></script>
+{% include 'Inc/footer_sitio.html' %}

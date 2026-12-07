@@ -1,0 +1,124 @@
+{% load static %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="auth">
+<div class="container">
+  <div class="auth-card">
+    <div class="auth-lado" style="--img:url('{% static 'Img/sitio/escena1.jpg' %}')">
+      <h2>Crea tu cuenta</h2>
+      <p>Compra motos, equipo y servicios, y sigue tus pedidos desde tu propio panel.</p>
+    </div>
+    <div class="auth-form">
+      <h1>Registro</h1>
+      <p class="sub">Los campos se validan mientras escribes. Todos son obligatorios.</p>
+      <form action="/User/registro" method="POST" id="formRegistro" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label" for="tipo_documento">Tipo de documento</label>
+            <select class="form-select" id="tipo_documento" name="tipo_documento" data-campo="tipo_documento">
+              <option value="">Seleccione…</option>
+              {% for cod, nom in tipos %}<option value="{{ cod }}" {% if v.tipo_documento == cod %}selected{% endif %}>{{ cod }} - {{ nom }}</option>{% endfor %}
+            </select>
+            <div class="fb">{{ e.tipo_documento }}</div>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="documento">Número de documento</label>
+            <input type="text" class="form-control" id="documento" name="documento" data-campo="documento" data-dup="documento"
+                   minlength="{{ L.documento.0 }}" maxlength="{{ L.documento.1 }}" value="{{ v.documento|default:'' }}" autocomplete="off">
+            <div class="fb">{{ e.documento }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="nombres">Nombres</label>
+            <input type="text" class="form-control" id="nombres" name="nombres" data-campo="nombres"
+                   minlength="{{ L.nombres.0 }}" maxlength="{{ L.nombres.1 }}" value="{{ v.nombres|default:'' }}" autocomplete="given-name">
+            <div class="fb">{{ e.nombres }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="apellidos">Apellidos</label>
+            <input type="text" class="form-control" id="apellidos" name="apellidos" data-campo="apellidos"
+                   minlength="{{ L.apellidos.0 }}" maxlength="{{ L.apellidos.1 }}" value="{{ v.apellidos|default:'' }}" autocomplete="family-name">
+            <div class="fb">{{ e.apellidos }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="usuario">Nombre de usuario</label>
+            <input type="text" class="form-control" id="usuario" name="usuario" data-campo="usuario" data-dup="usuario"
+                   minlength="{{ L.usuario.0 }}" maxlength="{{ L.usuario.1 }}" value="{{ v.usuario|default:'' }}" autocomplete="username">
+            <div class="fb">{{ e.usuario }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="email">Correo electrónico</label>
+            <input type="email" class="form-control" id="email" name="email" data-campo="email" data-dup="email"
+                   minlength="{{ L.email.0 }}" maxlength="{{ L.email.1 }}" value="{{ v.email|default:'' }}" autocomplete="email">
+            <div class="fb">{{ e.email }}</div>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label" for="telefono">Teléfono</label>
+            <input type="tel" class="form-control" id="telefono" name="telefono" data-campo="telefono"
+                   minlength="{{ L.telefono.0 }}" maxlength="{{ L.telefono.1 }}" value="{{ v.telefono|default:'' }}" autocomplete="tel">
+            <div class="fb">{{ e.telefono }}</div>
+          </div>
+          <div class="col-md-7">
+            <label class="form-label" for="direccion">Dirección de residencia</label>
+            <input type="text" class="form-control" id="direccion" name="direccion" data-campo="direccion"
+                   minlength="{{ L.direccion.0 }}" maxlength="{{ L.direccion.1 }}" value="{{ v.direccion|default:'' }}" autocomplete="street-address">
+            <div class="fb">{{ e.direccion }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="clave">Contraseña</label>
+            <input type="password" class="form-control" id="clave" name="clave" data-campo="clave"
+                   minlength="{{ L.clave.0 }}" maxlength="{{ L.clave.1 }}" autocomplete="new-password">
+            <div class="fb">{{ e.clave }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="clave2">Confirmar contraseña</label>
+            <input type="password" class="form-control" id="clave2" name="clave2" data-campo="clave2"
+                   minlength="{{ L.clave.0 }}" maxlength="{{ L.clave.1 }}" autocomplete="new-password">
+            <div class="fb">{{ e.clave2 }}</div>
+          </div>
+          <div class="col-12">
+            <p class="form-label mb-0">Requisitos de seguridad de la contraseña</p>
+            <ul class="req" id="req">
+              <li data-req="min">Mínimo {{ L.clave.0 }} caracteres</li>
+              <li data-req="minus">Al menos una letra minúscula</li>
+              <li data-req="mayus">Al menos una letra mayúscula</li>
+              <li data-req="num">Al menos un número</li>
+              <li data-req="esp">Al menos un carácter especial (@ # $ % & * !)</li>
+            </ul>
+            <p class="req-estado" id="reqEstado">La contraseña aún no cumple todos los requisitos.</p>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="terminos" name="terminos" value="1" data-campo="terminos">
+              <label class="form-check-label" for="terminos">Acepto los <a href="#" data-bs-toggle="modal" data-bs-target="#modalTerminos">términos y condiciones</a> y la política de tratamiento de datos personales.</label>
+            </div>
+            <div class="fb">{{ e.terminos }}</div>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn-auth" id="btnRegistro" disabled>Crear cuenta</button>
+            <p class="ayuda text-center mt-2 mb-0" id="ayudaBoton">El botón se activa cuando todos los campos son correctos.</p>
+          </div>
+        </div>
+      </form>
+      <p class="mt-3 mb-0 text-center">¿Ya tienes cuenta? <a href="/User/login">Inicia sesión</a></p>
+    </div>
+  </div>
+</div>
+</main>
+
+<div class="modal fade" id="modalTerminos" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Términos y tratamiento de datos</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body">
+        <p>Al crear una cuenta en {{ EMPRESA.nombre }} aceptas que usemos tus datos personales (nombre, documento, contacto y dirección) únicamente para gestionar tus compras, pedidos y comunicaciones relacionadas con el servicio.</p>
+        <p>Tus datos no se venden ni se comparten con terceros ajenos a la operación. Tu contraseña se almacena cifrada. Puedes consultar, actualizar o solicitar la eliminación de tu información desde tu panel o escribiéndonos a {{ EMPRESA.email }}.</p>
+        <p>El uso de la plataforma implica el compromiso de entregar información veraz y de no hacer un uso indebido del sitio.</p>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'Js/auth.js' %}?v={{ VER }}"></script>
+{% include 'Inc/footer_sitio.html' %}

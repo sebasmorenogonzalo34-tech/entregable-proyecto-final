@@ -1,0 +1,64 @@
+{% load static %}
+{% include 'Inc/header.html' %}
+
+<div class="container">
+ <h1>Formulario Actualizar Usuarios</h1>
+ <div class="container text-center">
+  <form action="" method="post" class="needs-validation" novalidate>
+   {% csrf_token %}
+   <div class="row align-items-center g-3">
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="username" placeholder="Usuario" value="{{ usu.username }}" disabled>
+      <label for="username">Usuario (no se puede cambiar):</label>
+     </div>
+     <div class="form-floating mb-3">
+      <input type="text" class="form-control" id="first_name" placeholder="Nombre" name="first_name"
+       value="{{ usu.first_name }}" required maxlength="150">
+      <label for="first_name">Nombre:</label>
+      <div class="invalid-feedback">Escriba el nombre</div>
+     </div>
+     <div class="form-floating">
+      <input type="text" class="form-control" id="last_name" placeholder="Apellido" name="last_name"
+       value="{{ usu.last_name }}" required maxlength="150">
+      <label for="last_name">Apellido:</label>
+      <div class="invalid-feedback">Escriba el apellido</div>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <div class="form-floating mb-3">
+      <input type="email" class="form-control" id="email" placeholder="name@example.com" name="email"
+       value="{{ usu.email }}" required>
+      <label for="email">Email:</label>
+      <div class="invalid-feedback">Escriba un correo válido</div>
+     </div>
+     <div class="form-floating mb-3">
+      <input type="password" class="form-control" id="password" placeholder="Nueva contraseña" name="password" maxlength="64">
+      <label for="password">Nueva contraseña (dejar vacío para no cambiarla):</label>
+      <div class="invalid-feedback">Mínimo 10 caracteres con minúscula, mayúscula, número y carácter especial</div>
+     </div>
+     {% if usu.id != user.id %}
+     <div class="form-floating mb-3">
+      <select class="form-select" id="rol" name="rol">
+       {% for r in roles %}<option value="{{ r }}" {% if r == rol_actual %}selected{% endif %}>{{ r }}</option>{% endfor %}
+      </select>
+      <label for="rol">Rol:</label>
+     </div>
+     {% endif %}
+     <div class="form-check form-switch text-start ps-5">
+      <input class="form-check-input" type="checkbox" role="switch" id="is_active" name="is_active" value="1" {% if usu.is_active %}checked{% endif %}>
+      <label class="form-check-label" for="is_active">Usuario activo (puede ingresar al panel)</label>
+     </div>
+    </div>
+   </div>
+   <h5 class="text-danger mt-3">{{ mensa }}</h5>
+   <br>
+   <div class="col-12">
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+    <a href="/Usuario/mostrar" class="btn btn-secondary">Cancelar</a>
+   </div>
+  </form>
+ </div>
+</div>
+
+{% include 'Inc/footer.html' %}
