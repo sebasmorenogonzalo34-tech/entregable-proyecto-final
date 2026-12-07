@@ -1,0 +1,6 @@
+﻿R1M/
+venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
