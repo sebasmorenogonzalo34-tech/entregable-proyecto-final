@@ -102,12 +102,13 @@ def validar_campos(d, campos, excluir_user=None, excluir_cliente=None):
     def largo(campo):
         v = d.get(campo, '')
         mn, mx = LIMITES[campo]
+        plural = campo in ('nombres', 'apellidos')      # "Los nombres son obligatorios", no "es obligatorio"
         if not v.strip():
-            err[campo] = '%s es obligatorio.' % ETIQUETAS[campo]
+            err[campo] = '%s %s.' % (ETIQUETAS[campo], 'son obligatorios' if plural else 'es obligatorio')
         elif len(v) < mn:
-            err[campo] = '%s debe tener mínimo %d caracteres.' % (ETIQUETAS[campo], mn)
+            err[campo] = '%s %s mínimo %d caracteres.' % (ETIQUETAS[campo], 'deben tener' if plural else 'debe tener', mn)
         elif len(v) > mx:
-            err[campo] = '%s no puede superar %d caracteres.' % (ETIQUETAS[campo], mx)
+            err[campo] = '%s %s superar %d caracteres.' % (ETIQUETAS[campo], 'no pueden' if plural else 'no puede', mx)
         return campo not in err
 
     for c in campos:

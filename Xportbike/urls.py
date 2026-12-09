@@ -3,8 +3,8 @@ from django.urls import path
 
 from Xportbike.views import Inicio, Serviciosweb, Productosweb, Contacto, Quienes, Motodetalle, Renders, RenderGuardar
 from Xportbike.cuenta import home, logint, Registeruse, Disponible, logoutuser, Perfil
-from Xportbike.cuenta import Carrito, CarritoAgregar, CarritoActualizar, CarritoQuitar, CarritoVaciar, CarritoComprar
-from Xportbike.cuenta import Pedidos, PedidoEstado, Mensajes, MensajeAccion
+from Xportbike.cuenta import Carrito, CarritoAgregar, CarritoActualizar, CarritoQuitar, CarritoVaciar, CarritoPago, CarritoComprar
+from Xportbike.cuenta import Pedidos, PedidoEstado, PedidoPago, Mensajes, MensajeAccion
 from Xportbike.views import Cliinsertar, Climostrar, Clieditar, Clieliminar
 from Xportbike.views import Produinsertar, Produmostrar, Produeditar, Produeliminar, Produdetalle
 from Xportbike.views import Servinsertar, Servmostrar, Serveditar, Serveliminar
@@ -23,6 +23,7 @@ urlpatterns = [
     path('Carrito/actualizar', CarritoActualizar),
     path('Carrito/quitar', CarritoQuitar),
     path('Carrito/vaciar', CarritoVaciar),
+    path('Carrito/pago', CarritoPago),
     path('Carrito/comprar', CarritoComprar),
     path('Moto/<str:idpro>', Motodetalle),
     path('Renders', Renders),
@@ -39,6 +40,7 @@ urlpatterns = [
     path('Panel/perfil', Perfil),
     path('Panel/pedidos', Pedidos),
     path('Panel/pedidos/estado', PedidoEstado),
+    path('Panel/pedidos/pago', PedidoPago),
     path('Panel/mensajes', Mensajes),
     path('Panel/mensajes/accion', MensajeAccion),
 

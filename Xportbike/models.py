@@ -46,12 +46,14 @@ class Servicio(models.Model):
 
 class Venta(models.Model):
     cliente = models.ForeignKey(Cliente, on_delete=models.PROTECT)
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT)
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, null=True, blank=True)
+    concepto = models.CharField(max_length=100, blank=True, default='')       # nombre del producto o servicio de un pedido web
     usuario = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     cantidad = models.BigIntegerField()
     total = models.BigIntegerField()
     fecha = models.CharField(max_length=10)
     estado = models.CharField(max_length=10)
+    pedido = models.ForeignKey('Pedido', on_delete=models.CASCADE, null=True, blank=True, related_name='ventas')  # si viene de la web
 
     class Meta:
         db_table = 'venta'
@@ -71,6 +73,17 @@ class Pedido(models.Model):
     fecha = models.DateTimeField(auto_now_add=True)
     total = models.BigIntegerField()
     estado = models.CharField(max_length=15, default='Pendiente')
+    # --- pago (de demostración: no se cobra nada) ---
+    metodo_pago = models.CharField(max_length=15, default='Efectivo')        # Efectivo, Tarjeta, Transferencia
+    estado_pago = models.CharField(max_length=12, default='Pendiente')       # Pendiente, Pagado, Reembolsado, Anulado
+    referencia_pago = models.CharField(max_length=30, blank=True, default='')
+    detalle_pago = models.CharField(max_length=60, blank=True, default='')   # ej. "Visa ···· 4242" (nunca el número completo)
+    fecha_pago = models.DateTimeField(null=True, blank=True)
+    # --- entrega ---
+    entrega = models.CharField(max_length=12, default='Domicilio')           # Domicilio, Tienda, Taller (solo servicios)
+    direccion_entrega = models.CharField(max_length=60, blank=True, default='')
+    ciudad_entrega = models.CharField(max_length=40, blank=True, default='')
+    telefono_contacto = models.CharField(max_length=15, blank=True, default='')
 
     class Meta:
         db_table = 'pedido'

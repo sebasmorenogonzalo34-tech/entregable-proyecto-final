@@ -859,3 +859,52 @@ body.panel { display: block; min-height: 100vh; background: #eef0f4; }
 .pc-btn { border: 0; padding: .45rem 1rem; border-radius: 999px; background: #ffd2a3; color: #2a0f05; font-weight: 700; font-size: .8rem; }
 .pc-btn:hover { background: #ffe0bf; }
 .pill-btn { border: 0; cursor: pointer; }
+
+
+/* ---------- Pago (demostración) ---------- */
+.pago-form { border-radius: 32px; border: 1px solid rgba(255, 255, 255, .1); background: linear-gradient(150deg, hsl(4, 55%, 8%), hsl(4, 60%, 12%)); color: #fff; }
+.pago-demo { display: flex; gap: .8rem; align-items: flex-start; padding: .8rem 1rem; border-radius: 18px; background: rgba(255, 210, 163, .1); border: 1px solid rgba(255, 210, 163, .3); color: #ffe3c4; font-size: .85rem; margin-bottom: 1rem; }
+.pago-demo i { font-size: 1.4rem; color: #ffd2a3; }
+.pago-metodos { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.pago-op { cursor: pointer; margin: 0; }
+.pago-op input { position: absolute; opacity: 0; pointer-events: none; }
+.pago-op span { display: flex; align-items: center; gap: .7rem; padding: .85rem 1.1rem; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .3); font-weight: 600; transition: border-color .2s, background .2s; }
+.pago-op span i { font-size: 1.3rem; color: #ffd2a3; }
+.pago-op input:checked + span { border-color: #ffd2a3; background: rgba(255, 210, 163, .12); box-shadow: 0 0 0 3px rgba(255, 210, 163, .15); }
+.pago-op input:focus-visible + span { outline: 2px solid #ffd2a3; outline-offset: 2px; }
+.pago-panel { padding: 1rem 0 .2rem; }
+.pago-tarjeta { position: relative; aspect-ratio: 1.75; max-width: 340px; margin: 0 auto 1.2rem; padding: 1.1rem 1.3rem; border-radius: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  background: linear-gradient(135deg, #7a0d0d, #1b0405 70%); border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.pago-tarjeta .pt-marca { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; color: #ffd2a3; }
+.pago-tarjeta .pt-num { font-size: 1.25rem; letter-spacing: .14em; font-family: 'Courier New', monospace; }
+.pago-tarjeta .pt-pie { display: flex; justify-content: space-between; font-size: .72rem; letter-spacing: .08em; color: rgba(255, 255, 255, .8); }
+.pago-btn { border: 0; border-radius: 999px; padding: .85rem 1.8rem; font-weight: 800; background: #ffd2a3; color: #2a0f05; }
+.pago-btn:disabled { opacity: .6; }
+.pago-overlay { position: fixed; inset: 0; z-index: 3000; background: rgba(10, 2, 3, .88); display: grid; place-items: center; text-align: center; color: #fff; }
+.pago-overlay[hidden] { display: none; }
+.pago-form .btn-outline-light { border-color: rgba(255, 255, 255, .3); }
+.pago-form .btn-check:checked + .btn-outline-light { background: #ffd2a3; color: #2a0f05; border-color: #ffd2a3; }
+@media (max-width: 900px) { .cart-grid { grid-template-columns: 1fr; } .cart-res { position: static; } }
+
+.pago-tit { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; text-transform: uppercase; font-size: 1.5rem; color: #fff4e0; margin: .4rem 0 .6rem; }
+#datosEntrega[hidden] { display: none; }
+
+/* Carrusel de destacados (Home) */
+.carrusel-x { border-radius: 22px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); background: #120709; }
+.carrusel-x .carousel-item img { width: 100%; height: clamp(300px, 46vw, 520px); object-fit: cover; filter: brightness(.62); }
+.carrusel-x .carousel-caption { text-align: left; left: clamp(1.2rem, 5vw, 4rem); right: auto; bottom: clamp(2.4rem, 6vw, 4rem); max-width: 34rem; }
+.carrusel-x .carousel-caption small { text-transform: uppercase; letter-spacing: .22em; font-weight: 600; opacity: .9; }
+.carrusel-x .carousel-caption h3 { font-size: clamp(1.6rem, 4vw, 2.8rem); text-transform: uppercase; font-weight: 700; margin: .3rem 0; }
+.carrusel-x .carousel-caption p { margin-bottom: 1rem; }
+.carrusel-x .carousel-indicators { margin-bottom: .8rem; }
+@media (max-width: 575px) { .carrusel-x .carousel-caption p { display: none; } }
+
+/* Cinta de marcas: desplazamiento continuo */
+.marcas-cinta { overflow: hidden; margin: 0 0 2.6rem; padding: 1.1rem 0; border-block: 1px solid rgba(255,255,255,.18);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.marcas-pista { display: flex; width: max-content; animation: marcas-mover 28s linear infinite; }
+.marcas-lista { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; flex-shrink: 0; }
+.marcas-lista li { color: #fff; font-weight: 700; font-size: clamp(1.3rem, 3vw, 2.2rem); letter-spacing: .24em; text-transform: uppercase; white-space: nowrap; padding: 0 clamp(1.6rem, 4vw, 3.4rem); opacity: .92; }
+.marcas-lista li::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: clamp(1.6rem, 4vw, 3.4rem); background: var(--coral, #d4161c); transform: rotate(45deg); vertical-align: middle; }
+@keyframes marcas-mover { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marcas-lista li img { display: block; height: clamp(48px, 5vw, 72px); width: auto; max-width: 240px; object-fit: contain; }

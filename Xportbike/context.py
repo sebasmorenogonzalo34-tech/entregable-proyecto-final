@@ -21,16 +21,18 @@ def _version():
 
 
 def empresa(request):
-    rol, carrito_n, nuevos = None, 0, 0
+    rol, carrito_n, nuevos, ped_nuevos = None, 0, 0, 0
     if request.user.is_authenticated:
         from Xportbike.seguridad import rol_de
         rol = rol_de(request.user)
         carrito_n = sum(request.session.get('carrito', {}).values()) if rol == 'Cliente' else 0
         if rol in ('Administrador', 'Empleado'):
             from Xportbike.models import Mensaje
+            from Xportbike.models import Pedido
             nuevos = Mensaje.objects.filter(leido=False).count()
+            ped_nuevos = Pedido.objects.filter(estado='Pendiente').count()
     return {
-        'ROL': rol, 'CARRITO_N': carrito_n, 'MENSAJES_NUEVOS': nuevos,
+        'ROL': rol, 'CARRITO_N': carrito_n, 'MENSAJES_NUEVOS': nuevos, 'PEDIDOS_NUEVOS': ped_nuevos,
         'EMPRESA': {
             'nombre': 'Xportbike',
             'slogan': 'Pasión por la velocidad',

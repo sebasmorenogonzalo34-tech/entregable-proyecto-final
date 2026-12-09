@@ -1,5 +1,7 @@
 """Cuenta de usuario y compras: inicio de sesión, registro, perfil, carrito, pedidos, mensajes y panel (dashboard)."""
 import json
+import re
+import uuid
 from datetime import date, datetime
 
 from django.contrib import messages
@@ -7,7 +9,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group, User
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Sum
+from django.db.models import Count, F, Sum
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
@@ -215,7 +217,10 @@ def _solo_clientes(request):
 @login_required
 def Carrito(request):
     items = _items(request)
-    return render(request, 'Sitio/carrito.html', {'items': items, 'total': sum(i['subtotal'] for i in items)})
+    problemas = _problemas_stock(items)
+    for i in items:
+        i['sin_stock'] = i in problemas
+    return render(request, 'Sitio/carrito.html', {'items': items, 'total': sum(i['subtotal'] for i in items), 'hay_problemas': bool(problemas)})
 
 
 @require_POST
@@ -295,9 +300,124 @@ def CarritoVaciar(request):
     return redirect('/Carrito')
 
 
+# ---------- Pago (DE DEMOSTRACIÓN: no se cobra nada ni se guarda el número de la tarjeta) ----------
+METODOS = (('Tarjeta', 'Tarjeta crédito / débito', 'bi-credit-card-2-front'),
+           ('Transferencia', 'Transferencia bancaria (PSE)', 'bi-bank'),
+           ('Efectivo', 'Efectivo (contra entrega o en tienda)', 'bi-cash-stack'))
+BANCOS = ('Bancolombia', 'Davivienda', 'Banco de Bogotá', 'BBVA', 'Nequi', 'Daviplata')
+RE_TITULAR = re.compile(r"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,40}$")
+
+
+class SinStock(Exception):
+    def __init__(self, clave, nombre, disponibles):
+        super().__init__(nombre)
+        self.clave, self.nombre, self.disponibles = clave, nombre, disponibles
+
+
+def _marca_tarjeta(numero):
+    if numero.startswith('4'):
+        return 'Visa'
+    if re.match(r'^(5[1-5]|2[2-7])', numero):
+        return 'Mastercard'
+    if re.match(r'^3[47]', numero):
+        return 'American Express'
+    return 'Tarjeta'
+
+
+def _validar_pago(post):
+    """Devuelve (errores, valores, detalle). El número de la tarjeta y el CVV NUNCA se guardan: solo marca y últimos 4 dígitos."""
+    metodo = post.get('metodo', '')
+    v = {'metodo': metodo, 'tipo_tarjeta': post.get('tipo_tarjeta', 'Crédito'), 'titular': post.get('titular', '').strip(),
+         'numero': post.get('numero', '').strip(), 'venc': post.get('venc', '').strip(), 'banco': post.get('banco', '')}
+    e, detalle = {}, ''
+    if metodo not in [m[0] for m in METODOS]:
+        e['metodo'] = 'Seleccione un método de pago.'
+    elif metodo == 'Tarjeta':
+        numero = re.sub(r'[\s-]', '', v['numero'])
+        if v['tipo_tarjeta'] not in ('Crédito', 'Débito'):
+            e['tipo_tarjeta'] = 'Seleccione crédito o débito.'
+        if not RE_TITULAR.match(v['titular']):
+            e['titular'] = 'Escriba el nombre del titular (3 a 40 letras).'
+        if not re.fullmatch(r'\d{8,19}', numero):
+            e['numero'] = 'Escriba un número de tarjeta (solo dígitos, de 8 a 19). Es una demostración: sirve cualquier número.'
+        m = re.fullmatch(r'(0[1-9]|1[0-2])\s*/\s*(\d{2})', v['venc'])
+        if not m:
+            e['venc'] = 'Use el formato MM/AA (ej. 12/30).'
+        if not re.fullmatch(r'\d{3,4}', post.get('cvv', '').strip()):
+            e['cvv'] = 'El código de seguridad tiene 3 o 4 dígitos.'
+        if not e:
+            detalle = '%s %s **** %s' % (v['tipo_tarjeta'], _marca_tarjeta(numero), numero[-4:])
+    elif metodo == 'Transferencia':
+        if v['banco'] not in BANCOS:
+            e['banco'] = 'Seleccione su banco.'
+        else:
+            detalle = 'PSE - ' + v['banco']
+    else:
+        detalle = 'Contra entrega o en tienda'
+    return e, v, detalle
+
+
+def _validar_entrega(post, hay_productos):
+    """Entrega del pedido: a domicilio (dirección, ciudad y teléfono) o recoger en la tienda. Sin productos solo hay servicios: se atienden en el taller."""
+    if not hay_productos:
+        return {}, {'entrega': 'Taller'}
+    entrega = post.get('entrega', 'Domicilio')
+    v = {'entrega': entrega, 'direccion_entrega': post.get('direccion_entrega', '').strip(),
+         'ciudad_entrega': post.get('ciudad_entrega', '').strip(), 'telefono_contacto': re.sub(r'[\s-]', '', post.get('telefono_contacto', ''))}
+    e = {}
+    if entrega not in ('Domicilio', 'Tienda'):
+        e['entrega'] = 'Seleccione cómo quiere recibir su pedido.'
+    elif entrega == 'Domicilio':
+        mn, mx = LIMITES['direccion']
+        if len(v['direccion_entrega']) < mn or len(v['direccion_entrega']) > mx:
+            e['direccion_entrega'] = 'La dirección debe tener entre %d y %d caracteres.' % (mn, mx)
+        if not re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,40}", v['ciudad_entrega']):
+            e['ciudad_entrega'] = 'Escriba la ciudad (3 a 40 letras).'
+        mn, mx = LIMITES['telefono']
+        if not (re.fullmatch(r'\+?\d+', v['telefono_contacto']) and mn <= len(v['telefono_contacto']) <= mx):
+            e['telefono_contacto'] = 'El teléfono debe tener entre %d y %d dígitos.' % (mn, mx)
+    return e, v
+
+
+def _problemas_stock(items):
+    """Artículos del carrito que ya no tienen las unidades pedidas."""
+    return [i for i in items if i['stock'] is not None and i['cantidad'] > i['stock']]
+
+
+def _vista_pago(request, items, e=None, v=None):
+    cli = Cliente.objects.filter(usuario=request.user).first()
+    if not v:
+        v = {'metodo': 'Tarjeta', 'tipo_tarjeta': 'Crédito', 'entrega': 'Domicilio',
+             'direccion_entrega': (cli.direccion if cli else '')[:LIMITES['direccion'][1]], 'ciudad_entrega': '',
+             'telefono_contacto': (cli.telefono if cli else '')[:LIMITES['telefono'][1]]}
+    return render(request, 'Sitio/pago.html', {
+        'items': items, 'total': sum(i['subtotal'] for i in items), 'metodos': METODOS, 'bancos': BANCOS,
+        'e': e or {}, 'v': v, 'cli': cli, 'hay_productos': any(i['tipo'] == 'p' for i in items),
+        'lim_dir': LIMITES['direccion'], 'lim_tel': LIMITES['telefono']})
+
+
+@login_required
+def CarritoPago(request):
+    """Paso de pago: resumen del pedido y método de pago."""
+    if not _solo_clientes(request):
+        return redirect('/Panel')
+    if not Cliente.objects.filter(usuario=request.user).exists():
+        messages.error(request, 'Complete sus datos (documento, teléfono y dirección) antes de comprar.')
+        return redirect('/Panel/perfil')
+    items = _items(request)
+    if not items:
+        messages.error(request, 'Su carrito está vacío.')
+        return redirect('/Carrito')
+    if _problemas_stock(items):
+        messages.warning(request, 'Hay artículos sin stock suficiente. Ajuste las cantidades para continuar.')
+        return redirect('/Carrito')
+    return _vista_pago(request, items)
+
+
 @login_required
 @require_POST
 def CarritoComprar(request):
+    """Confirma la compra: valida el pago, descuenta el stock y registra el pedido (todo en una transacción)."""
     if not _solo_clientes(request):
         return redirect('/Panel')
     cli = Cliente.objects.filter(usuario=request.user).first()
@@ -308,15 +428,24 @@ def CarritoComprar(request):
     if not items:
         messages.error(request, 'Su carrito está vacío.')
         return redirect('/Carrito')
+    errores, valores, detalle = _validar_pago(request.POST)
+    e_ent, v_ent = _validar_entrega(request.POST, any(i['tipo'] == 'p' for i in items))
+    errores.update(e_ent)
+    valores.update(v_ent)
+    if errores:
+        messages.error(request, 'Revise los datos del pago.')
+        return _vista_pago(request, items, errores, valores)
+    metodo = valores['metodo']
+    pagado = metodo in ('Tarjeta', 'Transferencia')       # la demostración aprueba el pago al instante; el efectivo se cobra al entregar
     try:
         with transaction.atomic():
             total = 0
             filas = []
-            for it in items:
+            for it in sorted(items, key=lambda x: (x['tipo'], x['obj'].id)):    # mismo orden de bloqueo siempre (evita bloqueos cruzados)
                 if it['tipo'] == 'p':
                     p = Producto.objects.select_for_update().get(id=it['obj'].id)
                     if it['cantidad'] > p.cantidad:
-                        raise ValueError('No hay suficientes unidades de %s (disponibles: %d).' % (p.nombre, p.cantidad))
+                        raise SinStock(it['clave'], p.nombre, p.cantidad)
                     p.cantidad -= it['cantidad']
                     p.save(update_fields=['cantidad'])
                     filas.append(dict(producto=p, nombre=p.nombre, cantidad=it['cantidad'], precio=p.precio,
@@ -326,13 +455,37 @@ def CarritoComprar(request):
                     filas.append(dict(servicio=s, nombre=s.nombre, cantidad=it['cantidad'], precio=s.precio,
                                       subtotal=s.precio * it['cantidad']))
                 total += filas[-1]['subtotal']
-            ped = Pedido.objects.create(cliente=cli, usuario=request.user, total=total, estado='Pendiente')
+            ped = Pedido.objects.create(
+                cliente=cli, usuario=request.user, total=total,
+                estado='Confirmado' if pagado else 'Pendiente',
+                metodo_pago=metodo, estado_pago='Pagado' if pagado else 'Pendiente', detalle_pago=detalle,
+                referencia_pago=('APR-' + uuid.uuid4().hex[:8].upper()) if pagado else '',
+                fecha_pago=timezone.now() if pagado else None,
+                entrega=valores['entrega'],
+                direccion_entrega={'Domicilio': valores.get('direccion_entrega', ''), 'Tienda': 'Recoge en la tienda',
+                                   'Taller': 'Servicio en el taller'}[valores['entrega']],
+                ciudad_entrega=valores.get('ciudad_entrega', '') if valores['entrega'] == 'Domicilio' else '',
+                telefono_contacto=valores.get('telefono_contacto', '') if valores['entrega'] == 'Domicilio' else cli.telefono[:15])
             DetallePedido.objects.bulk_create([DetallePedido(pedido=ped, **f) for f in filas])
-    except ValueError as err:
-        messages.error(request, str(err))
+            _sincronizar_ventas(ped)
+    except SinStock as err:
+        carrito = dict(_carrito(request))                 # se ajusta el carrito a lo que realmente hay
+        if err.disponibles > 0:
+            carrito[err.clave] = err.disponibles
+        else:
+            carrito.pop(err.clave, None)
+        request.session['carrito'] = carrito
+        if err.disponibles > 0:
+            messages.error(request, 'Alguien compró antes que usted: de "%s" solo quedan %d unidades. Ajustamos su carrito; revíselo y pague de nuevo.' % (err.nombre, err.disponibles))
+        else:
+            messages.error(request, '"%s" se agotó mientras compraba. Lo quitamos de su carrito.' % err.nombre)
         return redirect('/Carrito')
     request.session['carrito'] = {}
-    messages.success(request, 'Pedido #%d registrado por $ %s. Pronto nos pondremos en contacto.' % (ped.id, format(total, ',').replace(',', '.')))
+    valor = format(total, ',').replace(',', '.')
+    if pagado:
+        messages.success(request, 'Pago aprobado (modo demostración, no se realizó ningún cobro). Pedido #%d confirmado por $ %s.' % (ped.id, valor))
+    else:
+        messages.success(request, 'Pedido #%d registrado por $ %s. Pagará en efectivo al recibirlo o en la tienda.' % (ped.id, valor))
     return redirect('/Panel/pedidos')
 
 
@@ -348,7 +501,10 @@ def Pedidos(request):
     estado = request.GET.get('estado', '')
     if estado in ESTADOS_PEDIDO:
         q = q.filter(estado=estado)
-    return render(request, 'Panel/pedidos.html', {'pedidos': q[:100], 'estados': ESTADOS_PEDIDO, 'filtro': estado})
+    pago = request.GET.get('pago', '')
+    if pago == 'Pendiente':                              # pedidos que todavía no se han cobrado
+        q = q.filter(estado_pago='Pendiente').exclude(estado='Cancelado')
+    return render(request, 'Panel/pedidos.html', {'pedidos': q[:100], 'estados': ESTADOS_PEDIDO, 'filtro': estado, 'filtro_pago': pago})
 
 
 @login_required
@@ -363,15 +519,49 @@ def PedidoEstado(request):
         messages.error(request, 'Solo puede cancelar sus pedidos que estén pendientes.')
     elif ped.estado == 'Cancelado':
         messages.error(request, 'Un pedido cancelado ya no se puede modificar.')
+    elif ped.estado == 'Entregado' and nuevo == 'Cancelado':
+        messages.error(request, 'Un pedido ya entregado no se puede cancelar.')
     else:
         with transaction.atomic():
+            ped = Pedido.objects.select_for_update().get(id=ped.id)          # evita cancelar dos veces a la vez
+            if ped.estado == 'Cancelado':
+                messages.error(request, 'Un pedido cancelado ya no se puede modificar.')
+                return redirect('/Panel/pedidos')
             if nuevo == 'Cancelado':                         # se devuelven las unidades al inventario
                 for d in ped.detalles.all():
                     if d.producto_id:
-                        Producto.objects.filter(id=d.producto_id).update(cantidad=d.producto.cantidad + d.cantidad)
+                        Producto.objects.filter(id=d.producto_id).update(cantidad=F('cantidad') + d.cantidad)
+                ped.estado_pago = 'Reembolsado' if ped.estado_pago == 'Pagado' else 'Anulado'
+            elif nuevo == 'Entregado' and ped.estado_pago == 'Pendiente':   # el efectivo se cobra al entregar
+                ped.estado_pago = 'Pagado'
+                ped.fecha_pago = timezone.now()
+                ped.referencia_pago = ped.referencia_pago or ('EFE-%06d' % ped.id)
             ped.estado = nuevo
-            ped.save(update_fields=['estado'])
+            ped.save(update_fields=['estado', 'estado_pago', 'fecha_pago', 'referencia_pago'])
+            _sincronizar_ventas(ped)
         messages.success(request, 'Pedido #%d: estado actualizado a %s.' % (ped.id, nuevo))
+    return redirect('/Panel/pedidos')
+
+
+@requiere_rol(*STAFF)
+@require_POST
+def PedidoPago(request):
+    """El personal registra que recibió el pago (efectivo)."""
+    with transaction.atomic():
+        ped = Pedido.objects.select_for_update().filter(id=request.POST.get('id') or 0).first()
+        if ped is None:
+            messages.error(request, 'El pedido no existe.')
+        elif ped.estado == 'Cancelado' or ped.estado_pago != 'Pendiente':
+            messages.error(request, 'Este pedido no tiene un pago pendiente.')
+        else:
+            ped.estado_pago = 'Pagado'
+            ped.fecha_pago = timezone.now()
+            ped.referencia_pago = ped.referencia_pago or ('EFE-%06d' % ped.id)
+            if ped.estado == 'Pendiente':
+                ped.estado = 'Confirmado'
+            ped.save(update_fields=['estado', 'estado_pago', 'fecha_pago', 'referencia_pago'])
+            _sincronizar_ventas(ped)
+            messages.success(request, 'Pedido #%d: pago registrado como recibido.' % ped.id)
     return redirect('/Panel/pedidos')
 
 
@@ -408,9 +598,19 @@ def _rango_mes(y, m):
     return ini, fin
 
 
+def _sincronizar_ventas(ped):
+    """Refleja el pedido en el módulo Ventas: un renglón por producto o servicio mientras esté pagado y no cancelado."""
+    Venta.objects.filter(pedido=ped).delete()
+    if ped.estado_pago == 'Pagado' and ped.estado != 'Cancelado':
+        fecha = ped.fecha.strftime('%Y-%m-%d')
+        for d in ped.detalles.all():
+            Venta.objects.create(cliente=ped.cliente, producto_id=d.producto_id, concepto=d.nombre, usuario=ped.usuario,
+                                 cantidad=d.cantidad, total=d.subtotal, fecha=fecha, estado='Pagada', pedido=ped)
+
+
 def _pedidos_mes(y, m):
     ini, fin = _rango_mes(y, m)
-    return Pedido.objects.filter(fecha__gte=ini, fecha__lt=fin).exclude(estado='Cancelado').aggregate(t=Sum('total'))['t'] or 0
+    return Pedido.objects.filter(fecha__gte=ini, fecha__lt=fin).filter(estado_pago='Pagado').exclude(estado='Cancelado').aggregate(t=Sum('total'))['t'] or 0
 
 
 def _meses(n=6):
@@ -435,11 +635,12 @@ def home(request):
         etiquetas, ventas_m, pedidos_m = [], [], []
         for y, m in meses:
             etiquetas.append('%02d/%d' % (m, y))
-            ventas_m.append(Venta.objects.filter(fecha__startswith='%d-%02d' % (y, m)).aggregate(t=Sum('total'))['t'] or 0)
+            ventas_m.append(Venta.objects.filter(pedido__isnull=True, fecha__startswith='%d-%02d' % (y, m)).aggregate(t=Sum('total'))['t'] or 0)
             pedidos_m.append(_pedidos_mes(y, m))
         cats = list(Producto.objects.values('categoria').annotate(n=Count('id')).order_by('-n'))
         est = {e['estado']: e['n'] for e in Pedido.objects.values('estado').annotate(n=Count('id'))}
-        datos = {'meses': etiquetas, 'ventas': ventas_m, 'pedidos': pedidos_m,
+        met = {m['metodo_pago']: m['n'] for m in Pedido.objects.exclude(estado='Cancelado').values('metodo_pago').annotate(n=Count('id'))}
+        datos = {'met_nombres': [m[0] for m in METODOS], 'met_n': [met.get(m[0], 0) for m in METODOS], 'meses': etiquetas, 'ventas': ventas_m, 'pedidos': pedidos_m,
                  'cat_nombres': [c['categoria'] for c in cats], 'cat_n': [c['n'] for c in cats],
                  'est_nombres': list(ESTADOS_PEDIDO), 'est_n': [est.get(e, 0) for e in ESTADOS_PEDIDO]}
         mes = date.today().strftime('%Y-%m')
@@ -448,8 +649,11 @@ def home(request):
             'n_servicios': Servicio.objects.count(), 'n_ventas': Venta.objects.count(),
             'n_usuarios': User.objects.count(), 'n_pendientes': Pedido.objects.filter(estado='Pendiente').count(),
             'n_mensajes': Mensaje.objects.filter(leido=False).count(),
-            'total_mes': (Venta.objects.filter(fecha__startswith=mes).aggregate(t=Sum('total'))['t'] or 0)
+            'total_mes': (Venta.objects.filter(pedido__isnull=True, fecha__startswith=mes).aggregate(t=Sum('total'))['t'] or 0)
                          + _pedidos_mes(date.today().year, date.today().month),
+            'n_por_cobrar': Pedido.objects.filter(estado_pago='Pendiente').exclude(estado='Cancelado').count(),
+            'total_por_cobrar': Pedido.objects.filter(estado_pago='Pendiente').exclude(estado='Cancelado').aggregate(t=Sum('total'))['t'] or 0,
+            'agotados': Producto.objects.filter(cantidad=0).count(),
             'bajo_stock': Producto.objects.filter(cantidad__lt=5).order_by('cantidad')[:5],
             'ultimas': Venta.objects.select_related('cliente', 'producto').order_by('-id')[:5],
             'ultimos_pedidos': Pedido.objects.select_related('cliente').order_by('-id')[:5],

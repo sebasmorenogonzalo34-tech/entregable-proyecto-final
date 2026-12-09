@@ -20,12 +20,12 @@ class Command(BaseCommand):
         except Exception:
             self.stdout.write('Algunos productos demo tienen ventas y no se eliminaron.')
         Servicio.objects.filter(foto__startswith='demo_').delete()
+        Servicio.objects.filter(nombre__startswith='Asesoría').delete()
 
         servicios = [
             ('Mantenimiento y puesta a punto', 'Cambio de aceite, filtros, frenos, cadena y sincronización con herramienta especializada.', 120000, 'demo_mantenimiento.svg'),
             ('Pruebas de manejo', 'Agenda una prueba y siente en carretera el desempeño de nuestros modelos deportivos.', 0, 'demo_pruebas.svg'),
-            ('Personalización y accesorios', 'Escapes, manubrios, asientos y protecciones instaladas por técnicos certificados.', 250000, 'demo_personalizacion.svg'),
-            ('Asesoría personalizada', 'Te ayudamos a elegir la moto, el casco y el equipo ideal según tu experiencia.', 0, 'demo_asesoria.svg'),
+            ('Personalización y accesorios', 'Escapes, manubrios, asientos y protecciones instaladas por técnicos certificados.', 250000, 'personalizacion.webp'),
         ]
         for nombre, desc, precio, foto in servicios:
             Servicio.objects.get_or_create(nombre=nombre, defaults=dict(descripcion=desc, precio=precio, foto=foto, fecha=hoy))

@@ -27,14 +27,14 @@ Todo lo que se cree en Servicios/Productos aparece automáticamente en la web (N
 - **Compras**: el cliente agrega productos o servicios al carrito (`/Carrito`) y confirma el pedido; se guarda en `pedido` y `detalle_pedido`, descuenta inventario y puede cancelarse (devuelve el stock).
 - **Páginas nuevas**: `/Quienes-somos`; el formulario de contacto guarda los mensajes en la base (`mensaje_contacto`).
 - Después de copiar los archivos: `python manage.py migrate` y `python manage.py crear_usuarios_demo` (usuarios `admin_demo`, `empleado_demo`, `cliente_demo`; claves en la cabecera del comando).
-- Script SQL completo (tablas, relaciones, procedimientos y datos de prueba): `database/xportbike.sql`.
+- La base de datos vive solo en MySQL (phpMyAdmin); el proyecto no guarda ningún archivo de base de datos. Las tablas las crea `python manage.py migrate`.
 
 ## Instalación
 1. Instalar Laragon / XAMPP / WAMP y arrancar MySQL o MariaDB.
 2. Crear un entorno virtual e instalar: `pip install -r requirements.txt`
    (si `mysqlclient` falla en Windows, instalar la versión wheel de PyPI).
 3. Ajustar `USER` y `PASSWORD` en `Xportbike/settings.py` (DATABASES).
-4. Crear la base: `CREATE DATABASE xportbike CHARACTER SET utf8mb4;` (o importar `database/xportbike.sql` si lo prefiere).
+4. Crear la base vacía en phpMyAdmin: `CREATE DATABASE xportbike CHARACTER SET utf8mb4;`
 5. `python manage.py migrate`  (crea tablas **y** los procedimientos almacenados)
 6. `python manage.py createsuperuser`  (usuario para entrar al panel)
 7. Opcional, datos de ejemplo: `python manage.py cargar_datos`
@@ -94,3 +94,14 @@ En **Productos > Agregar / Editar** hay un campo "O sube tu propio modelo 3D (ar
 El archivo se valida (extensión, tamaño y formato GLB) y se guarda en `Xportbike/Public/Modelos/subidos/`.
 La moto aparece en "Explora en 3D" y su ficha usa el visor con información básica (nombre, precio, descripción y fotos).
 Al reemplazar el modelo o eliminar el producto, el archivo anterior se borra. No requiere migraciones.
+
+
+## Pagos de demostración y stock
+
+- Flujo del cliente: Carrito > **Continuar al pago** > elegir **Tarjeta**, **Transferencia (PSE)** o **Efectivo** > confirmar.
+- **No se cobra nada.** En la tarjeta sirve cualquier número (8 a 19 dígitos), un vencimiento MM/AA y un CVV de 3 o 4 dígitos; hay un botón "Rellenar con datos de prueba". Del número solo se guarda la marca y los últimos 4 dígitos; el CVV nunca se guarda.
+- Tarjeta y transferencia: pago **Pagado** al instante y pedido **Confirmado**. Efectivo: pago **Pendiente** hasta que el personal pulse "Registrar pago recibido" (o marque el pedido como Entregado).
+- Stock: al confirmar se descuenta en una transacción con bloqueo de filas; si otro cliente compró antes, la compra se rechaza y el carrito se ajusta. Cancelar un pedido devuelve las unidades (no se puede cancelar uno ya entregado). Un producto agotado no se puede agregar al carrito.
+- Reporte al administrador: **Pedidos web** (con método, estado de pago y referencia; insignia con los pedidos nuevos), filtro **Por cobrar** y el dashboard (por cobrar, ingresos, gráfico por método de pago).
+- Comando para las fotos de servicios: `python manage.py fotos_servicios` (la foto del escape se ve sola).
+- Después de copiar los archivos: `python manage.py migrate` (migración 0005).

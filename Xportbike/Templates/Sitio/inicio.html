@@ -52,6 +52,13 @@
 <section class="bloque trailer" data-fondo="trailer">
   <div class="container">
     <div class="tr-cab"><small>Ver ahora</small><h2>Explora en 3D</h2></div>
+    {% if marcas %}
+    <div class="marcas-cinta" aria-label="Marcas que vendemos">
+      <div class="marcas-pista">
+        {% for r in "12" %}<ul class="marcas-lista"{% if r == "2" %} aria-hidden="true"{% endif %}>{% for mk in marcas %}<li>{% if mk.logo %}<img src="{% static mk.logo %}" alt="{{ mk.nombre }}">{% else %}<span>{{ mk.nombre }}</span>{% endif %}</li>{% endfor %}</ul>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
     {% for m in motos3d|slice:":6" %}
     <article class="ed rev {% cycle '' 'ed-inv' %}" style="--h:{{ m.hue }};--s:{{ m.sat }}" {% if m.archivo %}data-glb="{% static 'Modelos/' %}{{ m.archivo }}"{% endif %}>
       <div class="ed-hoja"></div>
@@ -81,6 +88,41 @@
       <div><strong>Taller</strong><span>Técnicos certificados</span></div>
       <div><strong>Garantía</strong><span>Respaldo total</span></div>
       <div><strong>Asesoría</strong><span>Antes y después</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Carrusel de destacados -->
+<section class="bloque" data-fondo="oscuro">
+  <div class="container">
+    <div class="sec-cab"><h2>Destacados</h2></div>
+    <div id="carruselDestacados" class="carousel slide carrusel-x" data-bs-ride="carousel" data-bs-interval="5000" aria-label="Destacados de la tienda">
+      <div class="carousel-indicators">
+        <button type="button" data-bs-target="#carruselDestacados" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+        <button type="button" data-bs-target="#carruselDestacados" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+        <button type="button" data-bs-target="#carruselDestacados" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+        <button type="button" data-bs-target="#carruselDestacados" data-bs-slide-to="3" aria-label="Diapositiva 4"></button>
+      </div>
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="{% static 'Img/sitio/escena1.jpg' %}" alt="Moto deportiva en carretera">
+          <div class="carousel-caption"><small>Motos</small><h3>Deportivas y naked</h3><p>Elige tu moto y mírala en 3D antes de comprarla.</p><a href="/Productos?cat=Motos" class="pill pill-claro">Ver motos</a></div>
+        </div>
+        <div class="carousel-item">
+          <img src="{% static 'Img/sitio/escena3.jpg' %}" alt="Motociclista con equipo de protección">
+          <div class="carousel-caption"><small>Equipo</small><h3>Cascos e indumentaria</h3><p>Protección certificada para cada recorrido.</p><a href="/Productos?cat=Cascos" class="pill pill-claro">Ver equipo</a></div>
+        </div>
+        <div class="carousel-item">
+          <img src="{% static 'Img/sitio/escena2.jpg' %}" alt="Moto en el taller">
+          <div class="carousel-caption"><small>Taller</small><h3>Mantenimiento y puesta a punto</h3><p>Técnicos que cuidan tu moto como si fuera suya.</p><a href="/Servicios" class="pill pill-claro">Ver servicios</a></div>
+        </div>
+        <div class="carousel-item">
+          <img src="{% static 'Img/sitio/fondo-trailer.jpg' %}" alt="Escena de pista">
+          <div class="carousel-caption"><small>Repuestos</small><h3>Escapes y accesorios</h3><p>Más potencia y mejor sonido para tu moto.</p><a href="/Productos?cat=Repuestos" class="pill pill-claro">Ver repuestos</a></div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carruselDestacados" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Anterior</span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carruselDestacados" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Siguiente</span></button>
     </div>
   </div>
 </section>

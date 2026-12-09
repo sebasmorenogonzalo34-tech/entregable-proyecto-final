@@ -28,18 +28,20 @@
     <th scope="row">{{ t.id }}</th>
     <td>{{ t.fecha }}</td>
     <td>{{ t.cliente.nombre }}</td>
-    <td>{{ t.producto.nombre }}</td>
+    <td>{{ t.producto.nombre|default:t.concepto }}{% if t.pedido_id %} <span class="badge bg-secondary">Web</span>{% endif %}</td>
     <td class="text-end">{{ t.cantidad }}</td>
     <td class="text-end">$ {{ t.total|intcomma }}</td>
     <td>{{ t.usuario.username|default:"—" }}</td>
     <td><span class="badge bg-success">{{ t.estado }}</span></td>
     <td class="text-nowrap">
+     {% if t.pedido_id %}<a href="/Panel/pedidos" class="btn btn-outline-secondary btn-sm">Pedido #{{ t.pedido_id }}</a>{% else %}
      <a href="/Venta/editar/{{ t.id }}" class="btn btn-success btn-sm">Editar</a>
      <button class="btn btn-danger btn-sm" onclick="borrar('formu{{ t.id }}', 'Se eliminará la venta #{{ t.id }} y el stock volverá al inventario.')">Eliminar</button>
      <form action="/Venta/eliminar" method="POST" id="formu{{ t.id }}">
       {% csrf_token %}
       <input type="hidden" name="idven" value="{{ t.id }}">
      </form>
+     {% endif %}
     </td>
    </tr>
    {% empty %}

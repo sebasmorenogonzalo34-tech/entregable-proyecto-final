@@ -28,7 +28,7 @@
     <a href="/Producto/mostrar" class="{% if '/Producto' in request.path %}on{% endif %}"><i class="bi bi-speedometer"></i> Productos<span class="px-mas" data-href="/Producto/insertar" title="Nuevo producto">+</span></a>
     <a href="/Servicio/mostrar" class="{% if '/Servicio' in request.path %}on{% endif %}"><i class="bi bi-tools"></i> Servicios<span class="px-mas" data-href="/Servicio/insertar" title="Nuevo servicio">+</span></a>
     <a href="/Venta/mostrar" class="{% if '/Venta' in request.path %}on{% endif %}"><i class="bi bi-cash-coin"></i> Ventas<span class="px-mas" data-href="/Venta/insertar" title="Registrar venta">+</span></a>
-    <a href="/Panel/pedidos" class="{% if '/Panel/pedidos' in request.path %}on{% endif %}"><i class="bi bi-receipt"></i> Pedidos web</a>
+    <a href="/Panel/pedidos" class="{% if '/Panel/pedidos' in request.path %}on{% endif %}"><i class="bi bi-receipt"></i> Pedidos web{% if PEDIDOS_NUEVOS %} <span class="px-badge">{{ PEDIDOS_NUEVOS }}</span>{% endif %}</a>
     <a href="/Panel/mensajes" class="{% if '/Panel/mensajes' in request.path %}on{% endif %}"><i class="bi bi-envelope"></i> Mensajes{% if MENSAJES_NUEVOS %} <span class="px-badge">{{ MENSAJES_NUEVOS }}</span>{% endif %}</a>
     {% if ROL == 'Administrador' %}
     <div class="px-grupo">Administración</div>

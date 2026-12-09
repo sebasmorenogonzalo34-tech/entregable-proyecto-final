@@ -7,6 +7,7 @@
   <div class="d-flex flex-wrap gap-2 mb-3">
     <a href="/Panel/pedidos" class="btn btn-sm {% if not filtro %}btn-primary{% else %}btn-outline-secondary{% endif %}">Todos</a>
     {% for e in estados %}<a href="/Panel/pedidos?estado={{ e }}" class="btn btn-sm {% if filtro == e %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ e }}</a>{% endfor %}
+    {% if ROL != 'Cliente' %}<a href="/Panel/pedidos?pago=Pendiente" class="btn btn-sm {% if filtro_pago == 'Pendiente' %}btn-warning{% else %}btn-outline-warning{% endif %}"><i class="bi bi-hourglass-split"></i> Por cobrar</a>{% endif %}
   </div>
 
   {% for p in pedidos %}
@@ -17,9 +18,18 @@
         {% if ROL != 'Cliente' %}<br><small class="text-muted">{{ p.cliente.nombre }} · {{ p.cliente.documento }} · {{ p.cliente.telefono }}</small>{% endif %}
       </div>
       <div class="d-flex align-items-center gap-3">
+        <span class="badge {% if p.estado_pago == 'Pagado' %}bg-success{% elif p.estado_pago == 'Pendiente' %}bg-warning text-dark{% else %}bg-secondary{% endif %}" title="Estado del pago"><i class="bi bi-cash-coin"></i> {{ p.estado_pago }}</span>
         <span class="badge {% if p.estado == 'Entregado' %}bg-success{% elif p.estado == 'Cancelado' %}bg-secondary{% elif p.estado == 'Pendiente' %}bg-warning text-dark{% else %}bg-primary{% endif %}">{{ p.estado }}</span>
         <strong class="fs-5">$ {{ p.total|intcomma }}</strong>
       </div>
+    </div>
+    <div class="small text-muted mt-1">
+      <i class="bi {% if p.metodo_pago == 'Tarjeta' %}bi-credit-card-2-front{% elif p.metodo_pago == 'Transferencia' %}bi-bank{% else %}bi-cash-stack{% endif %}"></i>
+      {{ p.metodo_pago }}{% if p.detalle_pago %} · {{ p.detalle_pago }}{% endif %}{% if p.referencia_pago %} · Ref. {{ p.referencia_pago }}{% endif %}{% if p.fecha_pago %} · pagado el {{ p.fecha_pago|date:"d/m/Y H:i" }}{% endif %}
+    </div>
+    <div class="small text-muted">
+      <i class="bi {% if p.entrega == 'Domicilio' %}bi-truck{% elif p.entrega == 'Tienda' %}bi-shop{% else %}bi-tools{% endif %}"></i>
+      {% if p.entrega == 'Domicilio' %}Envío a: {{ p.direccion_entrega }}{% if p.ciudad_entrega %}, {{ p.ciudad_entrega }}{% endif %}{% else %}{{ p.direccion_entrega }}{% endif %}{% if p.telefono_contacto %} · Tel. {{ p.telefono_contacto }}{% endif %}
     </div>
     <div class="table-responsive mt-2">
       <table class="table table-sm mb-2">
@@ -35,6 +45,10 @@
         <button class="btn btn-outline-danger btn-sm" type="submit">Cancelar pedido</button></form>
       {% endif %}
     {% elif p.estado != 'Cancelado' %}
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+    {% if p.estado_pago == 'Pendiente' %}
+    <form action="/Panel/pedidos/pago" method="POST">{% csrf_token %}<input type="hidden" name="id" value="{{ p.id }}"><button class="btn btn-success btn-sm" type="submit"><i class="bi bi-check2-circle"></i> Registrar pago recibido</button></form>
+    {% endif %}
     <form action="/Panel/pedidos/estado" method="POST" class="d-flex gap-2 align-items-center">{% csrf_token %}
       <input type="hidden" name="id" value="{{ p.id }}">
       <select name="estado" class="form-select form-select-sm w-auto">
@@ -42,6 +56,7 @@
       </select>
       <button class="btn btn-primary btn-sm" type="submit">Cambiar estado</button>
     </form>
+    </div>
     {% endif %}
   </div>
   {% empty %}

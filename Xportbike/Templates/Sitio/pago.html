@@ -1,0 +1,141 @@
+{% load static %}
+{% load humanize %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="pag">
+<div class="container">
+  <section class="pag-hero" style="--img:url('{% static 'Img/sitio/escena3.jpg' %}')">
+    <div class="pag-hero-in"><small>Compra</small><h1>Pago</h1><p>Elige cómo quieres pagar tu pedido.</p></div>
+  </section>
+
+  <div class="cart-grid">
+    <div class="auth-form pago-form">
+      <div class="pago-demo"><i class="bi bi-shield-check"></i>
+        <div><b>Modo demostración.</b> No se realiza ningún cobro y no debes escribir datos reales: sirve cualquier número de tarjeta. Nunca se guarda el número completo ni el código de seguridad.</div>
+      </div>
+
+      <form action="/Carrito/comprar" method="POST" id="formPago" novalidate>
+        {% csrf_token %}
+
+        <!-- Entrega -->
+        {% if hay_productos %}
+        <h3 class="pago-tit">¿Cómo quieres recibirlo?</h3>
+        <div class="pago-metodos">
+          <label class="pago-op"><input type="radio" name="entrega" value="Domicilio" {% if v.entrega != 'Tienda' %}checked{% endif %}><span><i class="bi bi-truck"></i>Envío a domicilio</span></label>
+          <label class="pago-op"><input type="radio" name="entrega" value="Tienda" {% if v.entrega == 'Tienda' %}checked{% endif %}><span><i class="bi bi-shop"></i>Recoger en la tienda</span></label>
+        </div>
+        <div class="fb">{{ e.entrega }}</div>
+        <section id="datosEntrega" class="row g-3 mb-3">
+          <div class="col-12">
+            <label class="form-label" for="direccion_entrega">Dirección de entrega</label>
+            <input type="text" class="form-control" id="direccion_entrega" name="direccion_entrega" minlength="{{ lim_dir.0 }}" maxlength="{{ lim_dir.1 }}" autocomplete="street-address" placeholder="Calle, número, barrio, apartamento" value="{{ v.direccion_entrega|default:'' }}">
+            <div class="fb">{{ e.direccion_entrega }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ciudad_entrega">Ciudad</label>
+            <input type="text" class="form-control" id="ciudad_entrega" name="ciudad_entrega" maxlength="40" autocomplete="address-level2" value="{{ v.ciudad_entrega|default:'' }}">
+            <div class="fb">{{ e.ciudad_entrega }}</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="telefono_contacto">Teléfono de contacto</label>
+            <input type="tel" class="form-control" id="telefono_contacto" name="telefono_contacto" minlength="{{ lim_tel.0 }}" maxlength="{{ lim_tel.1 }}" autocomplete="tel" value="{{ v.telefono_contacto|default:'' }}">
+            <div class="fb">{{ e.telefono_contacto }}</div>
+          </div>
+        </section>
+        {% else %}
+        <p class="ayuda"><i class="bi bi-tools"></i> Tu pedido solo tiene servicios: se atienden en nuestro taller, no necesitan dirección de entrega.</p>
+        {% endif %}
+
+        <h3 class="pago-tit">¿Cómo quieres pagar?</h3>
+        <div class="fb">{{ e.metodo }}</div>
+        <div class="pago-metodos">
+          {% for cod, nombre, icono in metodos %}
+          <label class="pago-op">
+            <input type="radio" name="metodo" value="{{ cod }}" {% if v.metodo == cod %}checked{% endif %}>
+            <span><i class="bi {{ icono }}"></i>{{ nombre }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <!-- Tarjeta -->
+        <section class="pago-panel" data-panel="Tarjeta">
+          <div class="pago-tarjeta" id="vistaTarjeta" aria-hidden="true">
+            <span class="pt-marca" id="ptMarca">Tarjeta</span>
+            <span class="pt-num" id="ptNum">•••• •••• •••• ••••</span>
+            <span class="pt-pie"><span id="ptNom">NOMBRE DEL TITULAR</span><span id="ptVen">MM/AA</span></span>
+          </div>
+          <div class="row g-3">
+            <div class="col-12">
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="tipo_tarjeta" id="tcCred" value="Crédito" {% if v.tipo_tarjeta != 'Débito' %}checked{% endif %}>
+                <label class="btn btn-outline-light" for="tcCred">Crédito</label>
+                <input type="radio" class="btn-check" name="tipo_tarjeta" id="tcDeb" value="Débito" {% if v.tipo_tarjeta == 'Débito' %}checked{% endif %}>
+                <label class="btn btn-outline-light" for="tcDeb">Débito</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="titular">Nombre del titular</label>
+              <input type="text" class="form-control" id="titular" name="titular" maxlength="40" autocomplete="off" placeholder="Como aparece en la tarjeta" value="{{ v.titular|default:'' }}">
+              <div class="fb">{{ e.titular }}</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="numero">Número de tarjeta</label>
+              <input type="text" class="form-control" id="numero" name="numero" inputmode="numeric" maxlength="23" autocomplete="off" placeholder="Cualquier número, ej. 4242 4242 4242 4242" value="{{ v.numero|default:'' }}">
+              <div class="fb">{{ e.numero }}</div>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="venc">Vencimiento</label>
+              <input type="text" class="form-control" id="venc" name="venc" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="MM/AA" value="{{ v.venc|default:'' }}">
+              <div class="fb">{{ e.venc }}</div>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="cvv">Código (CVV)</label>
+              <input type="password" class="form-control" id="cvv" name="cvv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123">
+              <div class="fb">{{ e.cvv }}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-light mt-2" id="rellenar"><i class="bi bi-magic"></i> Rellenar con datos de prueba</button>
+        </section>
+
+        <!-- Transferencia -->
+        <section class="pago-panel" data-panel="Transferencia" hidden>
+          <label class="form-label" for="banco">Banco</label>
+          <select class="form-select" id="banco" name="banco">
+            <option value="">Seleccione…</option>
+            {% for b in bancos %}<option value="{{ b }}" {% if v.banco == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+          </select>
+          <div class="fb">{{ e.banco }}</div>
+          <p class="ayuda mt-2">Simulación de PSE: al confirmar, el pago se aprueba automáticamente.</p>
+        </section>
+
+        <!-- Efectivo -->
+        <section class="pago-panel" data-panel="Efectivo" hidden>
+          <p class="mb-1"><i class="bi bi-cash-stack"></i> Pagas en efectivo cuando recibas tu pedido o al recogerlo en la tienda.</p>
+          <p class="ayuda mb-0">Tu pedido queda como <b>pendiente</b> hasta que el equipo registre el pago.</p>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <button type="submit" class="pago-btn" id="btnPagar"><i class="bi bi-lock-fill"></i> <span id="txtPagar">Pagar $ {{ total|intcomma }}</span></button>
+          <a href="/Carrito" class="btn btn-outline-light rounded-pill px-4">Volver al carrito</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="cart-res">
+      <h2>Tu pedido</h2>
+      {% for it in items %}
+      <div class="d-flex justify-content-between gap-2 mb-2"><span>{{ it.cantidad }} × {{ it.nombre }}</span><strong>$ {{ it.subtotal|intcomma }}</strong></div>
+      {% endfor %}
+      <hr class="border-secondary">
+      <p class="mb-1">Total</p>
+      <p class="tot">$ {{ total|intcomma }}</p>
+      {% if cli %}<p class="small mb-0 text-white-50">Cliente: {{ cli.nombre }} · {{ cli.documento }}</p>{% endif %}
+    </aside>
+  </div>
+</div>
+</main>
+
+<div class="pago-overlay" id="pagoOverlay" hidden><div><div class="spinner-border text-light" role="status"></div><p class="mt-3 mb-0">Procesando pago… (demostración)</p></div></div>
+
+<script src="{% static 'Js/pago.js' %}?v={{ VER }}"></script>
+{% include 'Inc/footer_sitio.html' %}

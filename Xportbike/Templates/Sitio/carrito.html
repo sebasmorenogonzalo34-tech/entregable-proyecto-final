@@ -18,6 +18,7 @@
           <small>{% if it.tipo == 'p' %}Producto{% else %}Servicio{% endif %}</small>
           <h3>{{ it.nombre }}</h3>
           <small>$ {{ it.precio|intcomma }} c/u{% if it.stock is not None %} · disponibles: {{ it.stock }}{% endif %}</small>
+          {% if it.sin_stock %}<br><small class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> {% if it.stock == 0 %}Agotado: quítalo para continuar.{% else %}Solo quedan {{ it.stock }}: baja la cantidad.{% endif %}</small>{% endif %}
         </div>
         <div class="text-end">
           <form action="/Carrito/actualizar" method="POST" class="d-flex gap-2 align-items-center justify-content-end mb-2">{% csrf_token %}
@@ -36,8 +37,13 @@
       <h2>Resumen</h2>
       <p class="mb-1">{{ items|length }} artículo{{ items|length|pluralize }}</p>
       <p class="tot">$ {{ total|intcomma }}</p>
-      <form action="/Carrito/comprar" method="POST">{% csrf_token %}<button class="btn-auth" type="submit" style="width:100%;padding:.85rem;border:0;border-radius:999px;font-weight:700;background:#ffd2a3;color:#2a0f05">Confirmar pedido</button></form>
-      <p class="small mt-3 mb-0 text-white-50">Tu pedido quedará registrado como pendiente y nuestro equipo se pondrá en contacto contigo para coordinar el pago y la entrega.</p>
+      {% if hay_problemas %}
+      <button class="btn-auth" type="button" disabled style="width:100%;padding:.85rem;border:0;border-radius:999px;font-weight:700;background:#ffd2a3;color:#2a0f05;opacity:.5">Continuar al pago</button>
+      <p class="small mt-2 mb-0 text-warning">Ajusta las cantidades marcadas para continuar.</p>
+      {% else %}
+      <a class="btn-auth d-block text-center text-decoration-none" href="/Carrito/pago" style="width:100%;padding:.85rem;border-radius:999px;font-weight:700;background:#ffd2a3;color:#2a0f05">Continuar al pago <i class="bi bi-arrow-right"></i></a>
+      {% endif %}
+      <p class="small mt-3 mb-0 text-white-50">Elegirás cómo pagar: tarjeta, transferencia o efectivo. Tu pedido queda registrado y el stock se descuenta al confirmar.</p>
     </aside>
     {% else %}
     <div class="cart-vacio"><i class="bi bi-cart-x"></i><p class="mt-2">Tu carrito está vacío.</p><a href="/Productos" class="pill pill-claro">Ver productos <i class="bi bi-arrow-right"></i></a></div>

@@ -22,9 +22,22 @@
 
     <div class="ct-form">
       <h2>Envíanos un mensaje</h2>
+      {% if not request.user.is_authenticated %}
+      <div class="ct-aviso" role="alert" style="display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin:0 0 18px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.06)">
+        <i class="bi bi-lock-fill" style="font-size:1.4rem"></i>
+        <div>
+          <strong>Inicia sesión para enviar un mensaje.</strong>
+          <p style="margin:4px 0 12px">Necesitas una cuenta para escribirnos; así podemos responderte.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="pill pill-claro" href="/User/login?next=/Contactenos"><i class="bi bi-box-arrow-in-right"></i> Ingresar</a>
+            <a class="pill pill-borde" href="/User/registro"><i class="bi bi-person-plus"></i> Crear cuenta</a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
       <form id="formContacto" class="needs-validation" action="/Contactenos" method="POST" novalidate>
         {% csrf_token %}
-        <div class="row g-3">
+        <fieldset {% if not request.user.is_authenticated %}disabled{% endif %} style="border:0;padding:0;margin:0;min-width:0"><div class="row g-3">
           <div class="col-md-6">
             <label for="cnombre" class="form-label">Nombre</label>
             <input type="text" class="form-control" id="cnombre" name="nombre" required minlength="3" maxlength="60" value="{{ v.nombre|default:'' }}">
@@ -49,7 +62,7 @@
             <button type="submit" class="pill pill-claro border-0"><i class="bi bi-send"></i> Enviar mensaje</button>
             <a class="pill pill-borde" target="_blank" rel="noopener" href="https://wa.me/{{ EMPRESA.whatsapp }}"><i class="bi bi-whatsapp"></i> WhatsApp</a>
           </div>
-        </div>
+        </div></fieldset>
       </form>
     </div>
   </div>

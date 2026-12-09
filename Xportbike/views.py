@@ -11,6 +11,7 @@ from django.contrib.auth.models import Group, User
 from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.core.serializers import serialize
+from django.contrib.auth.views import redirect_to_login
 from django.core.validators import validate_email
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.models import ProtectedError, Sum
@@ -254,7 +255,15 @@ def Inicio(request):
     motos3d = [preparar(p) for p in Producto.objects.exclude(modelo3d='').order_by('id')]
     motos3d.sort(key=lambda m: 0 if m.fotos else 1)      # primero las que ya tienen foto (el orden se conserva)
     galeria = [m for m in motos3d if m.fotos]
-    return render(request, 'Sitio/inicio.html', {'servicios': servicios, 'productos': productos, 'motos3d': motos3d, 'galeria': galeria, 'precarga': False})
+    marcas = []
+    vistas = set()
+    for m in motos3d:                                  # marcas de las motos que se venden, sin repetir
+        if m.marca and m.marca not in vistas:
+            vistas.add(m.marca)
+            slug = m.marca.lower().replace(' ', '_')
+            hay_logo = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Public', 'Img', 'marcas', slug + '.png'))
+            marcas.append({'nombre': m.marca, 'logo': 'Img/marcas/%s.png' % slug if hay_logo else ''})
+    return render(request, 'Sitio/inicio.html', {'servicios': servicios, 'productos': productos, 'motos3d': motos3d, 'galeria': galeria, 'marcas': marcas, 'precarga': False})
 
 
 def Serviciosweb(request):
@@ -274,6 +283,11 @@ def Productosweb(request):
 
 
 def Contacto(request):
+    if not request.user.is_authenticated:
+        if request.method == "POST":
+            messages.error(request, 'Para enviar un mensaje debe iniciar sesión o crear una cuenta.')
+            return redirect_to_login('/Contactenos', '/User/login')
+        return render(request, 'Sitio/contacto.html')
     if request.method == "POST":
         d = {c: request.POST.get(c, '').strip() for c in ('nombre', 'email', 'asunto', 'mensaje')}
         errores = []
@@ -291,7 +305,9 @@ def Contacto(request):
         Mensaje.objects.create(**d)
         messages.success(request, 'Mensaje enviado. Le responderemos muy pronto.')
         return redirect('/Contactenos')
-    return render(request, 'Sitio/contacto.html')
+    previo = {'nombre': (request.user.get_full_name() or request.user.username)[:60],
+              'email': (request.user.email or '')[:60]}
+    return render(request, 'Sitio/contacto.html', {'v': previo})
 
 
 def Quienes(request):
@@ -784,6 +800,9 @@ def Venteditar(request, idven):
     if venta is None:
         messages.error(request, 'La venta no existe.')
         return redirect('/Venta/mostrar')
+    if venta.pedido_id:
+        messages.error(request, 'Esta venta viene de un pedido web: se gestiona en Pedidos web.')
+        return redirect('/Venta/mostrar')
     contexto = {'venta': venta, 'clientes': Cliente.objects.order_by('nombre')}
     if request.method == "POST":
         idcli = request.POST.get('cliente', '')
@@ -833,6 +852,9 @@ def Venteliminar(request):
             venta = Venta.objects.select_for_update().filter(id=a_entero(request.POST.get('idven'), 1) or 0).first()
             if venta is None:
                 messages.error(request, 'La venta no existe.')
+                return redirect('/Venta/mostrar')
+            if venta.pedido_id:
+                messages.error(request, 'Esta venta viene de un pedido web: cancele el pedido en Pedidos web.')
                 return redirect('/Venta/mostrar')
             producto = Producto.objects.select_for_update().get(id=venta.producto_id)
             producto.cantidad += venta.cantidad  # se devuelve el inventario
