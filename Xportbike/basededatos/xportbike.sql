@@ -17,6 +17,34 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
 
+CREATE DATABASE IF NOT EXISTS `xportbike` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `xportbike`;
+
+SET FOREIGN_KEY_CHECKS=0;
+DROP PROCEDURE IF EXISTS `p_consucliente`;
+DROP PROCEDURE IF EXISTS `p_editarcliente`;
+DROP PROCEDURE IF EXISTS `p_eliminarcliente`;
+DROP PROCEDURE IF EXISTS `p_insertarcliente`;
+DROP PROCEDURE IF EXISTS `p_mostrarclientes`;
+DROP TABLE IF EXISTS `auth_group`;
+DROP TABLE IF EXISTS `auth_group_permissions`;
+DROP TABLE IF EXISTS `auth_permission`;
+DROP TABLE IF EXISTS `auth_user`;
+DROP TABLE IF EXISTS `auth_user_groups`;
+DROP TABLE IF EXISTS `auth_user_user_permissions`;
+DROP TABLE IF EXISTS `categoria`;
+DROP TABLE IF EXISTS `cliente`;
+DROP TABLE IF EXISTS `detalle_pedido`;
+DROP TABLE IF EXISTS `django_content_type`;
+DROP TABLE IF EXISTS `django_migrations`;
+DROP TABLE IF EXISTS `django_session`;
+DROP TABLE IF EXISTS `mensaje_contacto`;
+DROP TABLE IF EXISTS `pedido`;
+DROP TABLE IF EXISTS `producto`;
+DROP TABLE IF EXISTS `servicio`;
+DROP TABLE IF EXISTS `venta`;
+
+
 --
 -- Base de datos: `xportbike`
 --
@@ -25,28 +53,28 @@ DELIMITER $$
 --
 -- Procedimientos
 --
-CREATE DEFINER=`root`@`localhost` PROCEDURE `p_consucliente` (IN `p_id` INT)   BEGIN
+CREATE PROCEDURE `p_consucliente` (IN `p_id` INT)   BEGIN
     SELECT id, nombre, documento, telefono, email, direccion, estado
     FROM cliente WHERE id = p_id;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `p_editarcliente` (IN `p_nombre` VARCHAR(100), IN `p_documento` VARCHAR(20), IN `p_telefono` VARCHAR(20), IN `p_email` VARCHAR(50), IN `p_direccion` VARCHAR(150), IN `p_id` INT)   BEGIN
+CREATE PROCEDURE `p_editarcliente` (IN `p_nombre` VARCHAR(100), IN `p_documento` VARCHAR(20), IN `p_telefono` VARCHAR(20), IN `p_email` VARCHAR(50), IN `p_direccion` VARCHAR(150), IN `p_id` INT)   BEGIN
     UPDATE cliente
     SET nombre = p_nombre, documento = p_documento, telefono = p_telefono,
         email = p_email, direccion = p_direccion
     WHERE id = p_id;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `p_eliminarcliente` (IN `p_id` INT)   BEGIN
+CREATE PROCEDURE `p_eliminarcliente` (IN `p_id` INT)   BEGIN
     DELETE FROM cliente WHERE id = p_id;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `p_insertarcliente` (IN `p_nombre` VARCHAR(100), IN `p_documento` VARCHAR(20), IN `p_telefono` VARCHAR(20), IN `p_email` VARCHAR(50), IN `p_direccion` VARCHAR(150))   BEGIN
+CREATE PROCEDURE `p_insertarcliente` (IN `p_nombre` VARCHAR(100), IN `p_documento` VARCHAR(20), IN `p_telefono` VARCHAR(20), IN `p_email` VARCHAR(50), IN `p_direccion` VARCHAR(150))   BEGIN
     INSERT INTO cliente (nombre, documento, telefono, email, direccion, estado)
     VALUES (p_nombre, p_documento, p_telefono, p_email, p_direccion, 'Activo');
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `p_mostrarclientes` ()   BEGIN
+CREATE PROCEDURE `p_mostrarclientes` ()   BEGIN
     SELECT id, nombre, documento, telefono, email, direccion, estado
     FROM cliente ORDER BY nombre;
 END$$
@@ -393,8 +421,6 @@ CREATE TABLE `django_session` (
 -- Volcado de datos para la tabla `django_session`
 --
 
-INSERT INTO `django_session` (`session_key`, `session_data`, `expire_date`) VALUES
-('zg3jkftjqe231u2m5emnaas7x5otdb3p', '.eJxVjDkOwjAQAP-yNbJ8HynpeYNle704gBwpTirE31GkFNDOjOYNMe1bi_uoa5wRJtBw-WU5lWfth8BH6veFlaVv65zZkbDTDnZbsL6uZ_s3aGk0mEAqTplbo7kj57ys3JCwUgYhPGkdglSECh03OUtLXovksejsyWBCxeHzBa-DNxU:1xb5AL:SyBQbk27QN5K5NQ7--ORfKkzWdYHEfKAq89I_7Tc4h4', '2026-12-23 00:04:13.687391');
 
 -- --------------------------------------------------------
 
@@ -849,6 +875,7 @@ ALTER TABLE `venta`
   ADD CONSTRAINT `venta_producto_id_09ddca56_fk_producto_id` FOREIGN KEY (`producto_id`) REFERENCES `producto` (`id`),
   ADD CONSTRAINT `venta_usuario_id_32b9f91d_fk_auth_user_id` FOREIGN KEY (`usuario_id`) REFERENCES `auth_user` (`id`);
 COMMIT;
+SET FOREIGN_KEY_CHECKS=1;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;

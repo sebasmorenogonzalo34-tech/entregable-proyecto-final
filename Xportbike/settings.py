@@ -1,16 +1,13 @@
-"""
-Configuración del proyecto Xportbike.
-Sigue la estructura de las presentaciones: app 'Xportbike' dentro del proyecto,
-carpeta Templates, carpeta Public (Css, Img, Js) y MEDIA_ROOT para las imágenes.
-NO se usa el módulo administrativo de Django (django.contrib.admin).
-"""
+
+
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-cambiar-esta-clave-en-produccion-xportbike'
 DEBUG = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
+CSRF_TRUSTED_ORIGINS = ['https://*.ngrok-free.app', 'https://*.ngrok-free.dev', 'https://*.trycloudflare.com']
 
 # Application definition (sin django.contrib.admin)
 INSTALLED_APPS = [
@@ -104,6 +101,5 @@ MESSAGE_TAGS = {
     messages_constants.ERROR: 'error',
 }
 
-# True  -> las librerías (Bootstrap, jQuery, SweetAlert2, jsPDF, Font Awesome) se cargan desde CDN.
-# False -> se cargan desde Xportbike/Public (ejecute: python descargar_librerias.py una sola vez).
+
 USAR_CDN = True
