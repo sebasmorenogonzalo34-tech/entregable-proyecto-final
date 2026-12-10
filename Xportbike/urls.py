@@ -2,7 +2,7 @@
 from django.urls import path
 
 from Xportbike.views import Inicio, Serviciosweb, Productosweb, Contacto, Quienes, Motodetalle, Renders, RenderGuardar
-from Xportbike.cuenta import home, logint, Registeruse, Disponible, logoutuser, Perfil
+from Xportbike.cuenta import home, logint, Registeruse, Disponible, logoutuser, Perfil, Recuperar, Restablecer
 from Xportbike.cuenta import Carrito, CarritoAgregar, CarritoActualizar, CarritoQuitar, CarritoVaciar, CarritoPago, CarritoComprar
 from Xportbike.cuenta import Pedidos, PedidoEstado, PedidoPago, Mensajes, MensajeAccion
 from Xportbike.views import Cliinsertar, Climostrar, Clieditar, Clieliminar
@@ -33,6 +33,8 @@ urlpatterns = [
     path('User/login', logint),
     path('User/registro', Registeruse),
     path('User/salir', logoutuser),
+    path('User/recuperar', Recuperar),
+    path('User/restablecer/<uidb64>/<token>', Restablecer),
     path('User/disponible', Disponible),
 
     # ---------- Sitio administrativo ----------

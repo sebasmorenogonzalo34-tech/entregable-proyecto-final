@@ -1,5 +1,3 @@
-
-
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -103,3 +101,11 @@ MESSAGE_TAGS = {
 
 
 USAR_CDN = True
+
+# --- Recuperar contraseña ---
+# El correo se imprime en la terminal donde corre runserver (no hay servidor de correo)
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = 'Xportbike <no-responder@xportbike.com>'
+PASSWORD_RESET_TIMEOUT = 3600  # el enlace vale 1 hora
+# True solo para demostrar en local: muestra el enlace en pantalla
+RECUPERAR_MOSTRAR_ENLACE = False

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a0a0b"/><stop offset="1" stop-color="#3f3f46"/></linearGradient></defs>
-<rect width="800" height="600" fill="url(#g)"/><g><path d="M304.0 140.0 L368.0 116.0 L432.0 116.0 L496.0 140.0 L608.0 252.0 L560.0 316.0 L512.0 268.0 L512.0 476.0 L288.0 476.0 L288.0 268.0 L240.0 316.0 L192.0 252.0 Z" fill="#e10600"/>
-<path d="M400 116.0 L400 476.0" stroke="#0a0a0b" stroke-width="8.0"/>
-<rect x="288.0" y="284.0" width="224.0" height="28.8" fill="#fff" opacity=".9"/>
-<rect x="288.0" y="332.0" width="224.0" height="12.8" fill="#0a0a0b" opacity=".6"/></g><text x="400.0" y="578" font-family="Arial,sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#fff" opacity=".9">Indumentaria</text></svg>

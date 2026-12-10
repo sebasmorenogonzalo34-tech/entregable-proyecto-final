@@ -1,0 +1,39 @@
+{% load static %}
+{% include 'Inc/header_sitio.html' %}
+
+<main class="auth">
+<div class="container">
+  <div class="auth-card">
+    <div class="auth-lado" style="--img:url('{% static 'Img/sitio/escena2.jpg' %}')">
+      <h2>Nueva contraseña</h2>
+      <p>Elige una contraseña segura que no uses en otro sitio.</p>
+    </div>
+    <div class="auth-form">
+      {% if invalido %}
+      <h1>Enlace no válido</h1>
+      <div class="auth-alerta" role="alert"><i class="bi bi-exclamation-triangle"></i> Este enlace venció, ya se usó o no es correcto. Pida uno nuevo.</div>
+      <a class="btn-auth" href="/User/recuperar" style="display:block;text-align:center;text-decoration:none">Pedir otro enlace</a>
+      {% else %}
+      <h1>Crear contraseña nueva</h1>
+      <p class="sub">Mínimo {{ L.clave.0 }} caracteres, con minúscula, mayúscula, número y un carácter especial.</p>
+      {% if errores %}<div class="auth-alerta" role="alert"><i class="bi bi-exclamation-triangle"></i>
+        <span>{% for m in errores %}{{ m }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</span></div>{% endif %}
+      <form method="POST" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="clave">Contraseña nueva</label>
+          <input type="password" class="form-control" id="clave" name="clave" maxlength="64" autocomplete="new-password" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="clave2">Confirmar contraseña</label>
+          <input type="password" class="form-control" id="clave2" name="clave2" maxlength="64" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn-auth">Guardar contraseña</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+</main>
+
+{% include 'Inc/footer_sitio.html' %}

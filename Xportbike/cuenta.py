@@ -7,17 +7,21 @@ from datetime import date, datetime
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Sum
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
 from Xportbike.models import Categoria, Cliente, DetallePedido, Mensaje, Pedido, Producto, Servicio, Venta
-from Xportbike.seguridad import ADMIN, LIMITES, STAFF, TIPOS_DOC, requiere_rol, rol_de, validar_campos
+from Xportbike.seguridad import ADMIN, LIMITES, RE_EMAIL, STAFF, TIPOS_DOC, errores_clave, requiere_rol, rol_de, validar_campos
 
 ESTADOS_PEDIDO = ('Pendiente', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado')
 
@@ -110,6 +114,59 @@ def Disponible(request):
     else:
         return JsonResponse({'disponible': True})
     return JsonResponse({'disponible': not existe})
+
+
+def Recuperar(request):
+    """¿Olvidó su contraseña? Pide el correo y envía un enlace de un solo uso (válido 1 hora).
+    La respuesta es siempre la misma, exista o no el correo, para no revelar qué correos están registrados."""
+    if request.user.is_authenticated:
+        return redirect('/Panel')
+    ctx = {}
+    if request.method == "POST":
+        email = request.POST.get('email', '').strip()
+        if not email:
+            ctx = {'error': 'Escriba su correo electrónico.'}
+        elif len(email) > LIMITES['email'][1] or not RE_EMAIL.match(email):
+            ctx = {'error': 'Escriba un correo electrónico válido.', 'email': email}
+        else:
+            u = User.objects.filter(email__iexact=email, is_active=True).first()
+            ctx = {'enviado': True, 'email': email}
+            if u:
+                uid = urlsafe_base64_encode(force_bytes(u.pk))
+                enlace = request.build_absolute_uri('/User/restablecer/%s/%s' % (uid, default_token_generator.make_token(u)))
+                send_mail('Recupere su contraseña - Xportbike',
+                          'Hola %s,\n\nPara crear una nueva contraseña entre a este enlace (vale 1 hora y sirve una sola vez):\n%s\n\n'
+                          'Si usted no lo pidió, ignore este mensaje: su contraseña no cambia.\n\nXportbike'
+                          % (u.first_name or u.username, enlace),
+                          settings.DEFAULT_FROM_EMAIL, [u.email], fail_silently=True)
+                if getattr(settings, 'RECUPERAR_MOSTRAR_ENLACE', False):      # solo para demostraciones sin servidor de correo
+                    ctx['enlace_demo'] = enlace
+    return render(request, 'Usuarios/recuperar.html', ctx)
+
+
+def Restablecer(request, uidb64, token):
+    """Pantalla a la que lleva el enlace del correo: permite escribir la nueva contraseña."""
+    try:
+        u = User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        u = None
+    if u is None or not u.is_active or not default_token_generator.check_token(u, token):
+        return render(request, 'Usuarios/restablecer.html', {'invalido': True})
+    ctx = {'L': LIMITES}
+    if request.method == "POST":
+        clave, clave2 = request.POST.get('clave', ''), request.POST.get('clave2', '')
+        errores = errores_clave(clave)
+        if not errores and clave != clave2:
+            errores = ['Las contraseñas no coinciden.']
+        if not errores and u.check_password(clave):
+            errores = ['La nueva contraseña debe ser distinta a la anterior.']
+        if not errores:
+            u.set_password(clave)
+            u.save()                      # al cambiar la contraseña, este enlace deja de servir
+            messages.success(request, 'Contraseña actualizada. Ya puede iniciar sesión.')
+            return redirect('/User/login')
+        ctx['errores'] = errores
+    return render(request, 'Usuarios/restablecer.html', ctx)
 
 
 def logoutuser(request):
